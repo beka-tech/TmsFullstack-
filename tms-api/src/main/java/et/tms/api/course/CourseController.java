@@ -4,12 +4,23 @@ import et.tms.api.common.PagedResponse;
 import et.tms.api.entity.Course;
 import java.net.URI;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RestController
 @RequestMapping("/api/courses")
+@Tag(name = "Courses")
+@ApiResponse(responseCode = "500", description = "Unexpected server error",
+        content = @Content(mediaType = "application/problem+json",
+                schema = @Schema(implementation = ProblemDetail.class)))
+
 public class CourseController {
     private final CourseService courses;
     private final CourseAssembler assembler;
@@ -21,6 +32,10 @@ public class CourseController {
     }
 
     @GetMapping
+    @Operation(summary = "List courses with pagination",
+            description = "Returns a paginated, optionally filtered "
+                    + "list of TMS courses. pageSize is capped at 50.")
+    @ApiResponse(responseCode = "200", description = "One page of courses")
     public PagedResponse<CourseResponse> list(PagedRequest request) {
         return courses.search(request);
     }
@@ -28,6 +43,13 @@ public class CourseController {
 
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a course by ID",
+            description = "Returns course details with HATEOAS links. "
+                    + "Returns 404 if the course does not exist.")
+    @ApiResponse(responseCode = "200", description = "Course with links")
+    @ApiResponse(responseCode = "404", description = "No such course",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
     public CourseDetail get(@PathVariable Long id) {
         return assembler.detail(courses.get(id));
     }
@@ -35,6 +57,18 @@ public class CourseController {
 
 
     @PostMapping
+    @Operation(summary = "Create a new course",
+            description = "Creates a course with a unique code. "
+                    + "Returns 409 if the course code already exists.")
+    @ApiResponse(responseCode = "201", description = "Created",
+            content = @Content(schema =
+            @Schema(implementation = CourseResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Code already exists",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<CourseResponse> create(
             @Valid @RequestBody CreateCourseRequest request) {
         CourseResponse created = courses.create(request);
@@ -44,6 +78,22 @@ public class CourseController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update an existing course",
+            description = "Updates a course by ID. "
+                    + "Returns 404 if the course does not exist and "
+                    + "409 if the course code already exists.")
+    @ApiResponse(responseCode = "200", description = "Updated",
+            content = @Content(schema =
+            @Schema(implementation = CourseResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Course not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Code already exists",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> update(@PathVariable Long id,
                                        @Valid @RequestBody UpdateCourseRequest request){
         courses.update(id, request);
@@ -51,6 +101,13 @@ public class CourseController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete an existing course",
+            description = "Deletes a course by ID. "
+                    + "Returns 404 if the course does not exist.")
+    @ApiResponse(responseCode = "204", description = "Deleted successfully")
+    @ApiResponse(responseCode = "404", description = "Course not found",
+            content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> delete(@PathVariable  Long id) {
         courses.delete(id);
         return ResponseEntity.noContent().build();
