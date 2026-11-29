@@ -32,6 +32,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     // Checks whether a course code already exists.
     boolean existsByCode(String code);
+    boolean existsById(String id);
 
 
     // Retrieves a course DTO with its enrollment count.

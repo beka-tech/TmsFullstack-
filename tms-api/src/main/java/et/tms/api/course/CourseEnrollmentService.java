@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -100,4 +101,19 @@ public class CourseEnrollmentService {
 
 //        throw new UnsupportedOperationException("TODO 2");
     }
+
+    @Transactional(readOnly = true)
+    public List<EnrollmentResponse> listByCourse(long courseId) {
+        // TODO 1: If the course does not exist (courses.existsById), throw
+        // ApiProblem.notFound("Course not found",
+        // "No course with id <id>.").
+        // Otherwise return enrollments.findResponsesByCourse(courseId).
+        if(!courses.existsById(courseId)){
+            throw ApiProblem.notFound("Course not found","No course with id" + courseId +"is Found" );
+        }
+
+        return enrollments.findResponsesByCourse(courseId);
+    }
+
+
 }

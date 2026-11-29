@@ -34,6 +34,21 @@ public interface EnrollmentRepository
             @Param("courseId") Long courseId,
             @Param("id") Long id );
 
+
+    // Fetch enrollment data for a course, directly into the response DTO.
+    @Query("""
+        SELECT new et.tms.api.course.EnrollmentResponse(
+            e.id,
+            e.course.id,
+            e.student.id,
+            e.enrolledAt
+        )
+        FROM Enrollment e
+        WHERE e.course.id = :courseId
+        ORDER BY e.id
+        """)
+    List<EnrollmentResponse> findResponsesByCourse( @Param("courseId") Long courseId);
+
 }
 
 
