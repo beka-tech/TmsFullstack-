@@ -1,6 +1,8 @@
 package et.tms.api.course;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -32,4 +34,10 @@ public class CourseEnrollmentController {
 
         return ResponseEntity.created(location).body(response);
     }
+
+    @GetMapping
+    public List<EnrollmentResponse> list(@PathVariable Long courseId){
+        return enrollments.listByCourse(courseId);
+    }
+
 }
