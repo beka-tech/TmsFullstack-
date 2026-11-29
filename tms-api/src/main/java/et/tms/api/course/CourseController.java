@@ -12,8 +12,12 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/courses")
 public class CourseController {
     private final CourseService courses;
-    public CourseController(CourseService courses) {
+    private final CourseAssembler assembler;
+
+    public CourseController(CourseService courses, CourseAssembler assembler) {
         this.courses = courses;
+        this.assembler = assembler;
+
     }
 
     @GetMapping
@@ -22,9 +26,10 @@ public class CourseController {
     }
 
 
+
     @GetMapping("/{id}")
-    public CourseResponse get(@PathVariable Long id) {
-        return courses.get(id);
+    public CourseDetail get(@PathVariable Long id) {
+        return assembler.detail(courses.get(id));
     }
 
 
@@ -50,4 +55,5 @@ public class CourseController {
         courses.delete(id);
         return ResponseEntity.noContent().build();
     }
+
 }
