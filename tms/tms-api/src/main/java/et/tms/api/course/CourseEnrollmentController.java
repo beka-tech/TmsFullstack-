@@ -2,7 +2,7 @@ package et.tms.api.course;
 
 import et.tms.application.course.EnrollmentResponse;
 import et.tms.application.course.EnrollStudentRequest;
-import et.tms.application.course.CourseEnrollmentService;
+// import et.tms.application.course.CourseEnrollmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,6 +11,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import et.tms.infrastructure.persistence.CourseEnrollmentService;
+
 
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
