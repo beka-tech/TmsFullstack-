@@ -3,3 +3,5 @@
 ./mvnw -pl tms-api spring-boot:run
 
 ./mvnw -q -pl tms-domain compile
+
+./mvnw -q -pl tms-api compile
