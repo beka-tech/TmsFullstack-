@@ -1,9 +1,12 @@
-package et.tms.application.course;
+package et.tms.infrastructure.persistence;
 
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
+import et.tms.application.course.CourseResponse;
+import et.tms.application.course.CreateCourseRequest;
+import et.tms.application.course.UpdateCourseRequest;
 import et.tms.application.course.port.CourseRepository;
 import et.tms.application.course.port.EnrollmentCounter;
 import et.tms.domain.entity.Course;

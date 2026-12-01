@@ -3,10 +3,11 @@ package et.tms.api.course;
 import et.tms.application.course.CourseResponse;
 import et.tms.application.course.CreateCourseRequest;
 import et.tms.application.course.UpdateCourseRequest;
-import et.tms.application.course.CourseService;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.domain.entity.Course;
+import et.tms.infrastructure.persistence.CourseService;
+
 import java.net.URI;
 
 import io.swagger.v3.oas.annotations.Operation;
