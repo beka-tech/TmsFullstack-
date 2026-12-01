@@ -1,8 +1,10 @@
-package et.tms.infrastructure.persistence;
+package et.tms.application.course;
 
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
-import et.tms.application.course.EnrollmentResponse;
+import et.tms.application.course.port.CourseRepository;
+import et.tms.application.course.port.EnrollmentRepository;
+import et.tms.application.course.port.StudentRepository;
 import et.tms.domain.entity.Course;
 import et.tms.domain.entity.Enrollment;
 import et.tms.domain.entity.Student;
@@ -67,7 +69,7 @@ public class CourseEnrollmentService {
         // detail: "Course '<title>' has reached its maximum
         // capacity of <n>."
 
-        int enrolled = (int) enrollments.countByCourseId(courseId);
+        long enrolled = enrollments.countByCourseId(courseId);
 
         if ( enrolled >= course.getMaxCapacity()) {
             throw new ConflictException(
@@ -81,7 +83,7 @@ public class CourseEnrollmentService {
         }
 
 
-        Enrollment saved = enrollments.saveAndFlush(
+        Enrollment saved = enrollments.save(
                 new Enrollment(student, course, null)
         );
 

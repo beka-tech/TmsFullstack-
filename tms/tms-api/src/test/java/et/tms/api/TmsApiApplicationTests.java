@@ -1,11 +1,15 @@
 package et.tms.api;
 
 import et.tms.api.config.PaymentProperties;
+import et.tms.application.common.PagedRequest;
+import et.tms.application.course.CourseEnrollmentService;
+import et.tms.application.course.CourseResponse;
+import et.tms.application.course.CourseService;
 import et.tms.application.course.CreateCourseRequest;
+import et.tms.application.course.EnrollmentResponse;
+import et.tms.application.course.UpdateCourseRequest;
 import et.tms.domain.entity.Student;
-import et.tms.infrastructure.persistence.CourseEnrollmentService;
 import et.tms.infrastructure.persistence.CourseRepository;
-import et.tms.infrastructure.persistence.CourseService;
 import et.tms.infrastructure.persistence.EnrollmentRepository;
 import et.tms.infrastructure.persistence.StudentRepository;
 import org.junit.jupiter.api.Test;
@@ -16,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -99,6 +104,43 @@ class TmsApiApplicationTests {
     }
 
     @Test
+    void courseSearchPreservesPagingSortingAndStableTies() {
+        var first = courseService.create(new CreateCourseRequest("PGT-901", "Paging Alpha", 3));
+        var second = courseService.create(new CreateCourseRequest("PGT-902", "Paging Alpha", 1));
+        var third = courseService.create(new CreateCourseRequest("PGT-903", "Paging Beta", 2));
+
+        var page = courseService.search(new PagedRequest(2, 1, "PGT-", "unknown", true));
+        assertThat(page.items()).extracting(CourseResponse::id).containsExactly(first.id());
+        assertThat(page.totalCount()).isEqualTo(3);
+        assertThat(page.totalPages()).isEqualTo(3);
+        assertThat(page.hasPrevious()).isTrue();
+        assertThat(page.hasNext()).isTrue();
+
+        var last = courseService.search(new PagedRequest(3, 1, "PGT-", "unknown", true));
+        assertThat(last.items()).extracting(CourseResponse::id).containsExactly(second.id());
+        assertThat(last.hasNext()).isFalse();
+
+        var byCapacity = courseService.search(new PagedRequest(1, 10, "PGT-", "MAXCAPACITY", true));
+        assertThat(byCapacity.items()).extracting(CourseResponse::id)
+                .containsExactly(first.id(), third.id(), second.id());
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void courseUpdatesCommitWithoutCallerTransaction() {
+        var created = courseService.create(new CreateCourseRequest("TXN-999", "Before update", 2));
+        try {
+            courseService.update(created.id(), new UpdateCourseRequest("After update", 4));
+
+            var reloaded = courseService.get(created.id());
+            assertThat(reloaded.title()).isEqualTo("After update");
+            assertThat(reloaded.maxCapacity()).isEqualTo(4);
+        } finally {
+            courseService.delete(created.id());
+        }
+    }
+
+    @Test
     void duplicateCourseIsRenderedAsConflict() throws Exception {
         courseService.create(new CreateCourseRequest("TST-999", "Existing course", 2));
         mvc.perform(post("/api/courses").contentType(MediaType.APPLICATION_JSON)
@@ -146,6 +188,48 @@ class TmsApiApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enrollmentCount").value(1))
                 .andExpect(jsonPath("$.links", hasSize(4)));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void enrollmentCreationCommitsWithoutCallerTransaction() {
+        var course = courseService.create(new CreateCourseRequest("ENR-999", "Enrollment transaction", 2));
+        try {
+            var student = students.findAll().getFirst();
+            var created = enrollmentService.enroll(course.id(), student.getId());
+
+            assertThat(created.id()).isPositive();
+            assertThat(created.enrolledAt()).isNotNull();
+            var reloaded = enrollmentService.get(course.id(), created.id());
+            assertThat(reloaded.id()).isEqualTo(created.id());
+            assertThat(reloaded.courseId()).isEqualTo(course.id());
+            assertThat(reloaded.studentId()).isEqualTo(student.getId());
+            assertThat(reloaded.enrolledAt()).isNotNull();
+            assertThat(enrollmentService.listByCourse(course.id()))
+                    .extracting(EnrollmentResponse::id).containsExactly(created.id());
+            assertThat(courseService.get(course.id()).enrollmentCount()).isEqualTo(1);
+        } finally {
+            for (var enrollment : enrollments.findResponsesByCourse(course.id())) {
+                enrollments.deleteById(enrollment.id());
+            }
+            courseService.delete(course.id());
+        }
+    }
+
+    @Test
+    void enrollmentRetrievalAndListingAreScopedToCourse() throws Exception {
+        var enrolledCourse = courseService.create(new CreateCourseRequest("ISO-901", "Enrolled course", 2));
+        var emptyCourse = courseService.create(new CreateCourseRequest("ISO-902", "Empty course", 2));
+        var studentList = students.findAll();
+        var first = enrollmentService.enroll(enrolledCourse.id(), studentList.get(0).getId());
+        var second = enrollmentService.enroll(enrolledCourse.id(), studentList.get(1).getId());
+
+        assertThat(enrollmentService.listByCourse(enrolledCourse.id()))
+                .extracting(EnrollmentResponse::id).containsExactly(first.id(), second.id());
+        assertThat(enrollmentService.listByCourse(emptyCourse.id())).isEmpty();
+        mvc.perform(get("/api/courses/" + emptyCourse.id() + "/enrollments/" + first.id()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Enrollment not found"));
     }
 
     @Test
