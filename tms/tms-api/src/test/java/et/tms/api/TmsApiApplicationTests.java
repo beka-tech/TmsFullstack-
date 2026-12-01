@@ -2,7 +2,9 @@ package et.tms.api;
 
 import et.tms.api.config.PaymentProperties;
 import et.tms.application.common.PagedRequest;
-import et.tms.application.course.CourseEnrollmentService;
+// import et.tms.application.course.CourseEnrollmentService;
+import et.tms.infrastructure.persistence.CourseEnrollmentService;
+
 import et.tms.application.course.CourseResponse;
 import et.tms.application.course.CreateCourseRequest;
 import et.tms.application.course.EnrollmentResponse;

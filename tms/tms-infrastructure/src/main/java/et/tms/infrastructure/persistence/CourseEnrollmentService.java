@@ -1,7 +1,8 @@
-package et.tms.application.course;
+package et.tms.infrastructure.persistence;
 
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
+import et.tms.application.course.EnrollmentResponse;
 import et.tms.application.course.port.CourseRepository;
 import et.tms.application.course.port.EnrollmentRepository;
 import et.tms.application.course.port.StudentRepository;
