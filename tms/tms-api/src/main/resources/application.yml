@@ -1,14 +1,10 @@
-
-# Shared configuration for all environments (dev, prod, etc.).
-
+# Shared configuration for all environments.
 spring:
   application:
     name: tms-api
 
   # PostgreSQL Database
   datasource:
-    # Local defaults for development.
-    # Production overrides URL, username and password.
     url: ${TMS_DB_URL:jdbc:postgresql://localhost:5432/tms}
     username: ${TMS_DB_USERNAME:postgres}
     password: ${TMS_DB_PASSWORD:beka}
@@ -16,9 +12,9 @@ spring:
   # JPA & Hibernate
   jpa:
     hibernate:
-      ddl-auto: validate # Flyway manages schema changes.
+      ddl-auto: validate
     open-in-view: false
-    show-sql: true # Development only
+    show-sql: true
 
   # Database Migrations
   flyway:
@@ -28,8 +24,21 @@ spring:
 scalar:
   enabled: true
   path: /docs
-  url: /v3/api-docs
   page-title: TMS API Documentation
+
+  sources:
+    - title: API Version 2.0
+      url: /v3/api-docs/v2
+      slug: v2
+      default: true
+
+    - title: API Version 1.0 (Deprecated)
+      url: /v3/api-docs/v1
+      slug: v1
+
+    - title: Legacy API (Unversioned)
+      url: /v3/api-docs/unversioned
+      slug: unversioned
 
 # OpenAPI Specification
 springdoc:
@@ -37,10 +46,12 @@ springdoc:
     enabled: true
     path: /v3/api-docs
 
+  swagger-ui:
+    enabled: false
+
 # TMS Business Configuration
 tms:
   payments:
-    # Production requires a real payment gateway URL.
     gateway-url: ${TMS_PAYMENTS_GATEWAY_URL:https://pay.example.et/api}
     max-deposit-birr: 5000
 
@@ -48,4 +59,4 @@ tms:
 logging:
   level:
     root: INFO
-    org.hibernate.orm.jdbc.bind: TRACE # Development only
+    org.hibernate.orm.jdbc.bind: TRACE
