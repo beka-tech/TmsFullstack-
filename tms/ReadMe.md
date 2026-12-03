@@ -9,3 +9,5 @@
 ./mvnw clean install
 
 ./mvnw -pl tms-api spring-boot:run
+
+git push -u origin feature/your-branch-name
