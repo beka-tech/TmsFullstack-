@@ -1,6 +1,8 @@
-package et.tms.infrastructure.dev;
+package et.tms.infrastructure.seeder;
 import et.tms.domain.entity.*;
-import et.tms.infrastructure.persistence.*;
+import et.tms.infrastructure.repository.CourseRepository;
+import et.tms.infrastructure.repository.EnrollmentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.boot.ApplicationArguments;

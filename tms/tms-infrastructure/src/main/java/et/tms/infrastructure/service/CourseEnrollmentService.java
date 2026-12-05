@@ -1,11 +1,11 @@
-package et.tms.infrastructure.persistence;
+package et.tms.infrastructure.service;
 
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
 import et.tms.application.course.EnrollmentResponse;
-import et.tms.application.course.port.CourseRepository;
-import et.tms.application.course.port.EnrollmentRepository;
-import et.tms.application.course.port.StudentRepository;
+import et.tms.infrastructure.repository.CourseRepository;
+import et.tms.infrastructure.repository.EnrollmentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 import et.tms.domain.entity.Course;
 import et.tms.domain.entity.Enrollment;
 import et.tms.domain.entity.Student;
@@ -84,7 +84,7 @@ public class CourseEnrollmentService {
         }
 
 
-        Enrollment saved = enrollments.save(
+        Enrollment saved = enrollments.saveAndFlush(
                 new Enrollment(student, course, null)
         );
 

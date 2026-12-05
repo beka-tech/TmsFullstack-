@@ -3,7 +3,7 @@ package et.tms.api.controller.v1;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.application.course.CourseResponse;
-import et.tms.infrastructure.persistence.CourseService;
+import et.tms.infrastructure.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;

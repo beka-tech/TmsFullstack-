@@ -1,9 +1,10 @@
-package et.tms.infrastructure.persistence;
+package et.tms.infrastructure.adapter;
 
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.application.course.CourseResponse;
 import et.tms.domain.entity.Course;
+import et.tms.infrastructure.repository.CourseRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;

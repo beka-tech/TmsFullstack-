@@ -5,7 +5,7 @@ import et.tms.api.dto.UpdateStudentRequest;
 import et.tms.api.exception.StudentNotFoundException;
 import et.tms.application.report.StudentSummary;
 import et.tms.domain.entity.Student;
-import et.tms.infrastructure.persistence.StudentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 
 import org.springframework.data.domain.*;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;

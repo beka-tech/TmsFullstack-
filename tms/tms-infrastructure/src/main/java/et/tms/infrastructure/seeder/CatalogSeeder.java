@@ -1,6 +1,6 @@
-package et.tms.infrastructure.dev;
+package et.tms.infrastructure.seeder;
 import et.tms.domain.entity.Course;
-import et.tms.infrastructure.persistence.CourseRepository;
+import et.tms.infrastructure.repository.CourseRepository;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;

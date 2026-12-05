@@ -1,7 +1,7 @@
 package et.tms.api.test;
 import et.tms.domain.entity.Student;
 import et.tms.api.report.EnrollmentReportService;
-import et.tms.infrastructure.persistence.StudentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import org.slf4j.Logger;

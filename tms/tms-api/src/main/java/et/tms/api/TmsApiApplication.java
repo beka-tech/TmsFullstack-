@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication(scanBasePackages = "et.tms")
 @ConfigurationPropertiesScan
 @EntityScan(basePackages = "et.tms.domain")
-@EnableJpaRepositories(basePackages = "et.tms.infrastructure.persistence")
+@EnableJpaRepositories(basePackages = "et.tms.infrastructure.repository")
 public class TmsApiApplication {
 
     public static void main(String[] args) {

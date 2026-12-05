@@ -3,7 +3,7 @@ package et.tms.api.report;
 import et.tms.application.report.StudentEnrollmentCount;
 
 import et.tms.domain.entity.Student;
-import et.tms.infrastructure.persistence.StudentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
