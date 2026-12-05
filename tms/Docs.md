@@ -2,7 +2,7 @@
 
 TMS is a Spring Boot REST API for courses, students, enrollments, and registrar reports. The project uses a Maven parent with four modules. `tms-api` is the runnable application; the other modules produce library JARs.
 
-This guide describes the source and architecture reviewed on **2026-11-30**.
+The Infrastructure package layout was updated on **2026-12-05**. The verification findings in section 9 are historical results from **2026-11-30**.
 
 ## 1. Project layout
 
@@ -28,14 +28,17 @@ tms/
 |   |-- pom.xml
 |   `-- src/main/java/et/tms/application/
 |       |-- common/                  Pagination and application exceptions
-|       |-- course/                  Course/enrollment services, DTOs, persistence ports
+|       |-- course/                  Course/enrollment DTOs and retained persistence ports
+|       |-- enrollment/              Enrollment handler, commands, responses, and ports
 |       `-- report/                  Registrar and student projections
 |
 |-- tms-infrastructure/
 |   |-- pom.xml
 |   |-- src/main/java/et/tms/infrastructure/
-|   |   |-- persistence/             JPA repositories and persistence adapters
-|   |   `-- dev/                     Development data seeders
+|   |   |-- repository/              Spring Data repositories and JPQL DTO projections
+|   |   |-- adapter/                 Application port implementations backed by JPA
+|   |   |-- service/                 Course and enrollment services
+|   |   `-- seeder/                  Development data seeders
 |   `-- src/main/resources/db/migration/  Flyway migrations V1 through V9
 |
 `-- tms-api/
@@ -66,8 +69,8 @@ tms/
 | Module | Owns | Internal dependencies |
 | --- | --- | --- |
 | `tms-domain` | JPA entities and their relationships | None |
-| `tms-application` | Course and enrollment use cases, persistence ports, requests, responses, pagination, report projections, application exceptions | `tms-domain` |
-| `tms-infrastructure` | Spring Data repositories and adapters, seeders, database migrations | `tms-application`, `tms-domain` |
+| `tms-application` | Enrollment handler, application and persistence ports, commands, requests, responses, pagination, report projections, application exceptions | `tms-domain` |
+| `tms-infrastructure` | Course and enrollment services, direct port implementations, Spring Data repositories and adapters, seeders, database migrations | `tms-application`, `tms-domain` |
 | `tms-api` | HTTP endpoints, validation entry points, error translation, configuration, application startup | All three library modules |
 
 Arrows below mean "depends on":
@@ -84,23 +87,27 @@ flowchart TD
 
 The parent POM centralizes Java and internal module versions. Every child inherits `et.tms:tms-parent:1.0.0`. Only the API POM declares `spring-boot-maven-plugin`; the library modules remain ordinary JARs.
 
-This is a layered modular design. `CourseService` and `CourseEnrollmentService` implement course and enrollment use cases in Application and depend on Application-owned persistence ports. Infrastructure implements those ports with JPA adapters. The services retain Spring annotations for component registration and transaction boundaries, while Spring Data paging and queries stay in Infrastructure. Domain entities use JPA, Hibernate, and Spring Data auditing, so this design retains persistence framework dependencies in the domain module.
+Infrastructure is packaged by technical type: `repository`, `adapter`, `service`, and `seeder`. `CourseService` directly implements the Application-owned `CourseCatalog` port, and `JpaEnrollmentRegistry` directly implements `EnrollmentRegistry`. These implementations call Spring Data repositories in Infrastructure. `CourseEnrollmentService` also lives in Infrastructure and calls those repositories directly. Application owns the port contracts and DTOs; retained JPA repository adapters implement the older course and student repository contracts. Services retain Spring annotations for component registration and transaction boundaries, while Spring Data paging and JPQL queries stay in Infrastructure. Domain entities use JPA, Hibernate, and Spring Data auditing, so the domain module retains persistence framework dependencies.
 
 ### Main classes
 
 | Package | Classes and purpose |
 | --- | --- |
 | `application.common` | `PagedRequest`, `PagedResponse`, `ApplicationException`, `NotFoundException`, `ConflictException` |
-| `application.course` | `CourseService`, `CourseEnrollmentService`, `CourseResponse`, `CreateCourseRequest`, `UpdateCourseRequest`, `EnrollmentResponse`, `EnrollStudentRequest` |
-| `application.course.port` | `CourseRepository`, `StudentRepository`, `EnrollmentRepository`, `EnrollmentCounter`: persistence contracts used by course and enrollment services |
+| `application.course` | `CourseResponse`, `CreateCourseRequest`, `UpdateCourseRequest`, `EnrollmentResponse`, `EnrollStudentRequest` |
+| `application.course.port` | Retained persistence contracts: `CourseRepository`, `StudentRepository`, `EnrollmentRepository`, `EnrollmentCounter` |
+| `application.enrollment` | `EnrollStudentHandler`, `EnrollStudentCommand`, `EnrollmentCreated`, `ScheduleItemDto` |
+| `application.enrollment.port` | `CourseCatalog`, `EnrollmentRegistry`: application ports implemented directly in Infrastructure |
 | `application.report` | `CourseEnrollmentCount`, `CourseAverageGpa`, `StudentSummary`, `StudentEnrollmentCount` |
-| `infrastructure.persistence` | Spring Data `CourseRepository`, `EnrollmentRepository`, `StudentRepository`, `JpaCourseRepositoryAdapter`, `JpaEnrollmentRepositoryAdapter`, `JpaStudentRepositoryAdapter` |
-| `infrastructure.dev` | `DevDataSeeder`, `CatalogSeeder` |
+| `infrastructure.repository` | Spring Data `CourseRepository`, `EnrollmentRepository`, `StudentRepository`; JPQL DTO projection queries |
+| `infrastructure.adapter` | `JpaEnrollmentRegistry`, `JpaCourseRepositoryAdapter`, `JpaStudentRepositoryAdapter` |
+| `infrastructure.service` | `CourseService`, `CourseEnrollmentService` |
+| `infrastructure.seeder` | `DevDataSeeder`, `CatalogSeeder` |
 | `api.course` | `CourseController`, `CourseEnrollmentController`, `CourseAssembler`, `CourseDetail`, `LinkDto` |
 
 ### Current separation boundaries
 
-Course CRUD and search follow `CourseController` -> Application `CourseService` -> persistence ports -> Infrastructure adapters -> Spring Data repositories. Enrollment requests follow the same boundary through `CourseEnrollmentController` and Application `CourseEnrollmentService`. The adapters translate Application paging requests into Spring Data sorting and pagination. Neither Application service imports Infrastructure or Spring Data. `EnrollmentRepository` extends the narrow `EnrollmentCounter` port, so one JPA enrollment adapter serves both services. Older student and registrar features still have services inside the API module, and `RegistrarController` directly uses repositories. The legacy `/api/enrollments` endpoint uses a separate in-memory store; it does not persist records through `CourseEnrollmentService`.
+Course CRUD and search follow `CourseController` -> Infrastructure `CourseService` -> Spring Data repositories. Enrollment requests follow `CourseEnrollmentController` -> Infrastructure `CourseEnrollmentService` -> Spring Data repositories. `CourseService` translates Application paging requests into Spring Data sorting and pagination and converts projected results to `PagedResponse`. The Application `EnrollStudentHandler` depends on `CourseCatalog` and `EnrollmentRegistry`; their implementations remain in Infrastructure. Course lookup belongs to `CourseCatalog`, while `EnrollmentRegistry` owns student existence, duplicate enrollment checks, enrollment creation, and schedules. The older application repository interfaces and their course/student adapters remain available independently of these direct service dependencies. Older student and registrar features still have services inside the API module, and `RegistrarController` directly uses repositories. The legacy `/api/enrollments` endpoint uses a separate in-memory store; it does not persist records through `CourseEnrollmentService`.
 
 ## 3. Startup and request flow
 
@@ -110,10 +117,10 @@ Course CRUD and search follow `CourseController` -> Application `CourseService` 
 @SpringBootApplication(scanBasePackages = "et.tms")
 @ConfigurationPropertiesScan
 @EntityScan(basePackages = "et.tms.domain")
-@EnableJpaRepositories(basePackages = "et.tms.infrastructure.persistence")
+@EnableJpaRepositories(basePackages = "et.tms.infrastructure.repository")
 ```
 
-- Component scanning discovers API components, Application services, Infrastructure adapters/services, and seeders.
+- Component scanning discovers API components, the Application enrollment handler, Infrastructure adapters/services, and seeders.
 - Entity scanning discovers the domain entities.
 - Repository scanning discovers the infrastructure repositories.
 - Configuration property scanning discovers `PaymentProperties` under the API package.
@@ -126,10 +133,10 @@ POST /api/courses/{courseId}/enrollments
     -> security filters and request logging
     -> MVC audit interceptor
     -> CourseEnrollmentController validates EnrollStudentRequest
-    -> Application CourseEnrollmentService opens a transaction
-    -> persistence ports and JPA adapters load the course/student
+    -> Infrastructure CourseEnrollmentService opens a transaction
+    -> Spring Data repositories load the course/student
     -> CourseEnrollmentService checks duplicate and capacity rules
-    -> the enrollment adapter persists Enrollment through Spring Data
+    -> the enrollment repository persists Enrollment through Spring Data
     -> EnrollmentResponse is returned with HTTP 201 and a Location header
 ```
 
@@ -308,7 +315,9 @@ This profile excludes development seeders. The current `application-prod.yml` co
 
 ## 9. Verification and remaining work
 
-Verification on **2026-11-30** completed `mvn -B -pl tms-api -am clean verify` successfully. All **12 integration tests passed**. The executable JAR contained the three internal module JARs, with `CourseService` and `CourseEnrollmentService` in the application JAR and all nine migration files in the infrastructure JAR.
+Verification on **2026-12-05** completed `mvn -B -ntp clean test` successfully across all four modules. All **13 integration tests passed**, including course lookup through `CourseCatalog` with enrollment counts for populated and empty courses and an empty result for a missing code. The clean build verifies repository discovery under the new package layout.
+
+Historical verification on **2026-11-30** completed `mvn -B -pl tms-api -am clean verify` successfully. All **12 integration tests passed** at that time. The executable JAR contained the three internal module JARs, with `CourseService` and `CourseEnrollmentService` then in the application JAR and all nine migration files in the infrastructure JAR. These results predate the Infrastructure package reorganization and do not verify the current layout.
 
 The tests cover component discovery, repository projections, course CRUD/search, deterministic sorting across pages, course update and enrollment commits without a caller transaction, enrollment retrieval/listing scoped to a course, sequential capacity checks, missing resources, capacity reduction, and request validation. Because tests use Hibernate-generated H2 tables with Flyway disabled, PostgreSQL migrations and their migration-defined unique/check constraints remain unverified by this suite.
 
@@ -317,13 +326,13 @@ The following behavior was observed in the review and remains follow-up work:
 | Area | Current behavior | Relevant source |
 | --- | --- | --- |
 | Admin access | Anonymous requests to the deleted-student endpoint return `200` | [SecurityConfig](tms-api/src/main/java/et/tms/api/config/SecurityConfig.java) |
-| Concurrent enrollment | Five concurrent enrollments succeeded in a course with one seat | [CourseEnrollmentService](tms-application/src/main/java/et/tms/application/course/CourseEnrollmentService.java) |
+| Concurrent enrollment | Five concurrent enrollments succeeded in a course with one seat | [CourseEnrollmentService](tms-infrastructure/src/main/java/et/tms/infrastructure/service/CourseEnrollmentService.java) |
 | Course links | `href`, `rel`, and `method` contain values in the wrong order | [CourseAssembler](tms-api/src/main/java/et/tms/api/course/CourseAssembler.java) |
-| Course deletion | Deleting an enrolled course returns `500` when the database rejects it | [CourseService](tms-application/src/main/java/et/tms/application/course/CourseService.java) |
+| Course deletion | Deleting an enrolled course returns `500` when the database rejects it | [CourseService](tms-infrastructure/src/main/java/et/tms/infrastructure/service/CourseService.java) |
 | Top courses | The requested five-row limit is created but never passed to the query | [RegistrarService](tms-api/src/main/java/et/tms/api/service/RegistrarService.java) |
 | Legacy enrollment lookup | Following the creation response's `Location` returns `405` because no GET-by-ID route exists | [EnrollmentController](tms-api/src/main/java/et/tms/api/enrollment/EnrollmentController.java) |
 
-An additional cleanup is the unused `existsById(String)` overload in [CourseRepository](tms-infrastructure/src/main/java/et/tms/infrastructure/persistence/CourseRepository.java); course IDs use `Long`.
+An additional cleanup is the unused `existsById(String)` overload in [CourseRepository](tms-infrastructure/src/main/java/et/tms/infrastructure/repository/CourseRepository.java); course IDs use `Long`.
 
 ## 10. Git workflow: commit and push changes
 

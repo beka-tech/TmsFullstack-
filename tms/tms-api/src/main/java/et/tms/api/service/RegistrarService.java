@@ -1,9 +1,9 @@
 package et.tms.api.service;
 
 import et.tms.application.report.CourseEnrollmentCount;
-import et.tms.infrastructure.persistence.CourseRepository;
-import et.tms.infrastructure.persistence.EnrollmentRepository;
-import et.tms.infrastructure.persistence.StudentRepository;
+import et.tms.infrastructure.repository.CourseRepository;
+import et.tms.infrastructure.repository.EnrollmentRepository;
+import et.tms.infrastructure.repository.StudentRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

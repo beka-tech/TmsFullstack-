@@ -1,6 +1,7 @@
-package et.tms.infrastructure.persistence;
+package et.tms.infrastructure.adapter;
 
 import et.tms.domain.entity.Student;
+import et.tms.infrastructure.repository.StudentRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

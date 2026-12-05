@@ -1,4 +1,4 @@
-package et.tms.infrastructure.persistence;
+package et.tms.infrastructure.repository;
 import et.tms.domain.entity.Student;
 import et.tms.application.report.StudentEnrollmentCount;
 import et.tms.application.report.StudentSummary;
