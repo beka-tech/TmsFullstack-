@@ -1,4 +1,4 @@
-package et.tms.application.enrollment;
+package et.tms.application.enrollment.enroll;
 
 import et.tms.application.common.EnrollmentError;
 import et.tms.application.common.Result;

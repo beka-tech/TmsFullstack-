@@ -96,7 +96,8 @@ Infrastructure is packaged by technical type: `repository`, `adapter`, `service`
 | `application.common` | `PagedRequest`, `PagedResponse`, `ApplicationException`, `NotFoundException`, `ConflictException` |
 | `application.course` | `CourseResponse`, `CreateCourseRequest`, `UpdateCourseRequest`, `EnrollmentResponse`, `EnrollStudentRequest` |
 | `application.course.port` | Retained persistence contracts: `CourseRepository`, `StudentRepository`, `EnrollmentRepository`, `EnrollmentCounter` |
-| `application.enrollment` | `EnrollStudentHandler`, `EnrollStudentCommand`, `EnrollmentCreated`, `ScheduleItemDto` |
+| `application.enrollment.enroll` | `EnrollStudentCommand`, `EnrollStudentHandler`, `EnrollmentCreated` |
+| `application.enrollment.schedule` | `GetStudentScheduleQuery`, `GetStudentScheduleHandler`, `ScheduleDto`, `ScheduleItemDto` |
 | `application.enrollment.port` | `CourseCatalog`, `EnrollmentRegistry`: application ports implemented directly in Infrastructure |
 | `application.report` | `CourseEnrollmentCount`, `CourseAverageGpa`, `StudentSummary`, `StudentEnrollmentCount` |
 | `infrastructure.repository` | Spring Data `CourseRepository`, `EnrollmentRepository`, `StudentRepository`; JPQL DTO projection queries |

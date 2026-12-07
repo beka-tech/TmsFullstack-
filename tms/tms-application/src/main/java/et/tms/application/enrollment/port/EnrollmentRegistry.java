@@ -1,6 +1,6 @@
 package et.tms.application.enrollment.port;
 
-import et.tms.application.enrollment.ScheduleItemDto;
+import et.tms.application.enrollment.schedule.ScheduleItemDto;
 import java.util.List;
 
 /** Everything the enrollment use cases need from the database. */

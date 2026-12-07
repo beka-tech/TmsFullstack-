@@ -1,6 +1,6 @@
 package et.tms.infrastructure.adapter;
 
-import et.tms.application.enrollment.ScheduleItemDto;
+import et.tms.application.enrollment.schedule.ScheduleItemDto;
 import et.tms.application.enrollment.port.EnrollmentRegistry;
 import et.tms.domain.entity.Course;
 import et.tms.domain.entity.Enrollment;

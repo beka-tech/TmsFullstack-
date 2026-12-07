@@ -3,6 +3,8 @@ package et.tms.api.controller.v1;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.application.course.CourseResponse;
+import et.tms.application.course.ListCoursesHandler;
+import et.tms.application.course.ListCoursesQuery;
 import et.tms.infrastructure.service.CourseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/{version}/courses")
 @Tag(name = "Courses v1 (deprecated)")
 public class CoursesV1Controller {
-  private final CourseService courses;
+  private final ListCoursesHandler courses;
 
-  public CoursesV1Controller(CourseService courses) {
+  public CoursesV1Controller(ListCoursesHandler courses) {
     this.courses = courses;
   }
 
@@ -28,6 +30,7 @@ public class CoursesV1Controller {
   @Operation(summary = "List courses (v1, deprecated)", description = "Paged list with items and paging fields at "
       + "the JSON root. Use /api/v2/courses instead.", deprecated = true)
   public PagedResponse<CourseResponse> list(PagedRequest paging) {
-    return courses.search(paging);
+    // return courses.search(paging);
+    return courses.handle(new ListCoursesQuery(paging));
   }
 }
