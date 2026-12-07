@@ -1,4 +1,4 @@
-package et.tms.application.enrollment;
+package et.tms.application.enrollment.schedule;
 
 public record ScheduleItemDto(
     String courseCode,

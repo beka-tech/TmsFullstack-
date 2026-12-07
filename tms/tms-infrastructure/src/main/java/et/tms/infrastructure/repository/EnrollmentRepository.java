@@ -1,7 +1,7 @@
 package et.tms.infrastructure.repository;
 
 import et.tms.application.course.EnrollmentResponse;
-import et.tms.application.enrollment.ScheduleItemDto;
+import et.tms.application.enrollment.schedule.ScheduleItemDto;
 import et.tms.domain.entity.Enrollment;
 import et.tms.application.report.CourseAverageGpa;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -50,7 +50,7 @@ public interface EnrollmentRepository
         List<EnrollmentResponse> findResponsesByCourse(@Param("courseId") Long courseId);
 
         @Query("""
-                        select new et.tms.application.enrollment.ScheduleItemDto(
+                        select new et.tms.application.enrollment.schedule.ScheduleItemDto(
                         c.code, c.title)
                         from Enrollment e join e.course c
                         where e.student.id = :studentId

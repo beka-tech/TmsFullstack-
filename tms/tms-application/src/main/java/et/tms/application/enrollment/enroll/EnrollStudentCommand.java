@@ -1,4 +1,4 @@
-package et.tms.application.enrollment;
+package et.tms.application.enrollment.enroll;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

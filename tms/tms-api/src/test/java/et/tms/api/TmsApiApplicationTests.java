@@ -9,7 +9,12 @@ import et.tms.application.course.CourseResponse;
 import et.tms.application.course.CreateCourseRequest;
 import et.tms.application.course.EnrollmentResponse;
 import et.tms.application.course.UpdateCourseRequest;
+import et.tms.application.enrollment.enroll.EnrollStudentCommand;
+import et.tms.application.enrollment.enroll.EnrollStudentHandler;
 import et.tms.application.enrollment.port.CourseCatalog;
+import et.tms.application.enrollment.schedule.GetStudentScheduleHandler;
+import et.tms.application.enrollment.schedule.GetStudentScheduleQuery;
+import et.tms.application.enrollment.schedule.ScheduleItemDto;
 import et.tms.domain.entity.Student;
 import et.tms.infrastructure.repository.CourseRepository;
 import et.tms.infrastructure.repository.EnrollmentRepository;
@@ -26,6 +31,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -50,6 +57,10 @@ class TmsApiApplicationTests {
         CourseService courseService;
         @Autowired
         CourseCatalog courseCatalog;
+        @Autowired
+        EnrollStudentHandler enrollStudentHandler;
+        @Autowired
+        GetStudentScheduleHandler studentScheduleHandler;
         @Autowired
         CourseEnrollmentService enrollmentService;
         @Autowired
@@ -87,6 +98,27 @@ class TmsApiApplicationTests {
                 assertThat(courseCatalog.findByCode("SEM-101")).hasValueSatisfying(course ->
                         assertThat(course.enrollmentCount()).isZero());
                 assertThat(courseCatalog.findByCode("MISSING-COURSE")).isEmpty();
+        }
+
+        @Test
+        void cqrsHandlersCreateEnrollmentAndProjectStudentSchedule() {
+                var student = students.saveAndFlush(new Student(
+                                "TMS-CQRS-001", "CQRS Student", new BigDecimal("3.50")));
+                var course = courseService.create(new CreateCourseRequest("CQR-901", "CQRS schedule projection", 2));
+                var query = new GetStudentScheduleQuery(student.getId());
+                assertThat(studentScheduleHandler.handle(query).courses()).isEmpty();
+
+                var created = enrollStudentHandler.handle(new EnrollStudentCommand(student.getId(), course.code()))
+                                .match(value -> value, error -> {
+                                        throw new AssertionError("Enrollment failed: " + error);
+                                });
+
+                assertThat(created.enrollmentId()).isPositive();
+                assertThat(created.studentId()).isEqualTo(student.getId());
+                assertThat(created.courseCode()).isEqualTo(course.code());
+                var schedule = studentScheduleHandler.handle(query);
+                assertThat(schedule.studentId()).isEqualTo(student.getId());
+                assertThat(schedule.courses()).containsExactly(new ScheduleItemDto(course.code(), course.title()));
         }
 
         @Test
