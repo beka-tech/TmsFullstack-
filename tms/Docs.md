@@ -28,7 +28,7 @@ tms/
 |   |-- pom.xml
 |   `-- src/main/java/et/tms/application/
 |       |-- common/                  Pagination and application exceptions
-|       |-- course/                  Course/enrollment DTOs and retained persistence ports
+|       |-- course/                  Course use-case slices, shared response, retained ports
 |       |-- enrollment/              Enrollment handler, commands, responses, and ports
 |       `-- report/                  Registrar and student projections
 |
@@ -69,7 +69,7 @@ tms/
 | Module | Owns | Internal dependencies |
 | --- | --- | --- |
 | `tms-domain` | JPA entities and their relationships | None |
-| `tms-application` | Enrollment handler, application and persistence ports, commands, requests, responses, pagination, report projections, application exceptions | `tms-domain` |
+| `tms-application` | Course listing and enrollment handlers, application and persistence ports, commands, requests, responses, pagination, report projections, application exceptions | `tms-domain` |
 | `tms-infrastructure` | Course and enrollment services, direct port implementations, Spring Data repositories and adapters, seeders, database migrations | `tms-application`, `tms-domain` |
 | `tms-api` | HTTP endpoints, validation entry points, error translation, configuration, application startup | All three library modules |
 
@@ -94,7 +94,11 @@ Infrastructure is packaged by technical type: `repository`, `adapter`, `service`
 | Package | Classes and purpose |
 | --- | --- |
 | `application.common` | `PagedRequest`, `PagedResponse`, `ApplicationException`, `NotFoundException`, `ConflictException` |
-| `application.course` | `CourseResponse`, `CreateCourseRequest`, `UpdateCourseRequest`, `EnrollmentResponse`, `EnrollStudentRequest` |
+| `application.course` | Shared `CourseResponse` used by course queries and endpoints |
+| `application.course.list` | `ListCoursesHandler`, `ListCoursesQuery` |
+| `application.course.create` | `CreateCourseRequest` |
+| `application.course.update` | `UpdateCourseRequest` |
+| `application.course.enrollment` | `EnrollStudentRequest`, `EnrollmentResponse` for course-scoped enrollment endpoints |
 | `application.course.port` | Retained persistence contracts: `CourseRepository`, `StudentRepository`, `EnrollmentRepository`, `EnrollmentCounter` |
 | `application.enrollment.enroll` | `EnrollStudentCommand`, `EnrollStudentHandler`, `EnrollmentCreated` |
 | `application.enrollment.schedule` | `GetStudentScheduleQuery`, `GetStudentScheduleHandler`, `ScheduleDto`, `ScheduleItemDto` |
@@ -121,7 +125,7 @@ Course CRUD and search follow `CourseController` -> Infrastructure `CourseServic
 @EnableJpaRepositories(basePackages = "et.tms.infrastructure.repository")
 ```
 
-- Component scanning discovers API components, the Application enrollment handler, Infrastructure adapters/services, and seeders.
+- Component scanning discovers API components, Application course and enrollment handlers, Infrastructure adapters/services, and seeders.
 - Entity scanning discovers the domain entities.
 - Repository scanning discovers the infrastructure repositories.
 - Configuration property scanning discovers `PaymentProperties` under the API package.
@@ -141,7 +145,7 @@ POST /api/courses/{courseId}/enrollments
     -> EnrollmentResponse is returned with HTTP 201 and a Location header
 ```
 
-Repositories use JPQL constructor projections into `et.tms.application.course` and `et.tms.application.report`. Course controllers return response DTOs rather than serializing JPA entities.
+Repositories use JPQL constructor projections into the shared `et.tms.application.course.CourseResponse`, course-scoped `et.tms.application.course.enrollment.EnrollmentResponse`, schedule `et.tms.application.enrollment.schedule.ScheduleItemDto`, and report DTOs under `et.tms.application.report`. Course controllers return response DTOs rather than serializing JPA entities.
 
 `ApiExceptionHandler` translates application not-found errors to `404`, conflicts and student optimistic locking errors to `409`, and request validation errors to `400`. It also handles the diagnostic database exception as `503` and unexpected exceptions as `500`, using `ProblemDetail` responses.
 

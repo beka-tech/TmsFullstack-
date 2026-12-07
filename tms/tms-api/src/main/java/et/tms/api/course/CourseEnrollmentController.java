@@ -1,7 +1,7 @@
 package et.tms.api.course;
 
-import et.tms.application.course.EnrollmentResponse;
-import et.tms.application.course.EnrollStudentRequest;
+import et.tms.application.course.enrollment.EnrollmentResponse;
+import et.tms.application.course.enrollment.EnrollStudentRequest;
 // import et.tms.application.course.CourseEnrollmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

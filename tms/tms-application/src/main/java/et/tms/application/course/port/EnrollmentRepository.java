@@ -1,6 +1,6 @@
 package et.tms.application.course.port;
 
-import et.tms.application.course.EnrollmentResponse;
+import et.tms.application.course.enrollment.EnrollmentResponse;
 import et.tms.domain.entity.Enrollment;
 
 import java.util.List;

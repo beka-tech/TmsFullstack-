@@ -2,7 +2,7 @@ package et.tms.infrastructure.service;
 
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
-import et.tms.application.course.EnrollmentResponse;
+import et.tms.application.course.enrollment.EnrollmentResponse;
 import et.tms.infrastructure.repository.CourseRepository;
 import et.tms.infrastructure.repository.EnrollmentRepository;
 import et.tms.infrastructure.repository.StudentRepository;

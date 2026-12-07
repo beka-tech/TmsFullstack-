@@ -1,4 +1,4 @@
-package et.tms.application.course;
+package et.tms.application.course.create;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

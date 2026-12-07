@@ -1,6 +1,6 @@
 package et.tms.infrastructure.repository;
 
-import et.tms.application.course.EnrollmentResponse;
+import et.tms.application.course.enrollment.EnrollmentResponse;
 import et.tms.application.enrollment.schedule.ScheduleItemDto;
 import et.tms.domain.entity.Enrollment;
 import et.tms.application.report.CourseAverageGpa;
@@ -27,7 +27,7 @@ public interface EnrollmentRepository
         long countByCourseId(Long courseId);
 
         @Query("""
-                        SELECT new et.tms.application.course.EnrollmentResponse( e.id, e.course.id,e.student.id,e.enrolledAt)
+                        SELECT new et.tms.application.course.enrollment.EnrollmentResponse( e.id, e.course.id,e.student.id,e.enrolledAt)
                                                 From Enrollment e
                                                             WHERE e.course.id =:courseId and e.id =:id
                         """)
@@ -37,7 +37,7 @@ public interface EnrollmentRepository
 
         // Fetch enrollment data for a course, directly into the response DTO.
         @Query("""
-                        SELECT new et.tms.application.course.EnrollmentResponse(
+                        SELECT new et.tms.application.course.enrollment.EnrollmentResponse(
                             e.id,
                             e.course.id,
                             e.student.id,

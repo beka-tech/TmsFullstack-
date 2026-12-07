@@ -1,8 +1,8 @@
 package et.tms.api.course;
 
 import et.tms.application.course.CourseResponse;
-import et.tms.application.course.CreateCourseRequest;
-import et.tms.application.course.UpdateCourseRequest;
+import et.tms.application.course.create.CreateCourseRequest;
+import et.tms.application.course.update.UpdateCourseRequest;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.domain.entity.Course;

@@ -3,7 +3,7 @@ package et.tms.application.enrollment.port;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
 import et.tms.application.course.CourseResponse;
-import et.tms.application.course.UpdateCourseRequest;
+import et.tms.application.course.update.UpdateCourseRequest;
 import java.util.Optional;
 
 /** The source of truth for courses. Implemented in Infrastructure. */

@@ -6,9 +6,9 @@ import et.tms.application.common.PagedRequest;
 import et.tms.infrastructure.service.CourseEnrollmentService;
 
 import et.tms.application.course.CourseResponse;
-import et.tms.application.course.CreateCourseRequest;
-import et.tms.application.course.EnrollmentResponse;
-import et.tms.application.course.UpdateCourseRequest;
+import et.tms.application.course.create.CreateCourseRequest;
+import et.tms.application.course.enrollment.EnrollmentResponse;
+import et.tms.application.course.update.UpdateCourseRequest;
 import et.tms.application.enrollment.enroll.EnrollStudentCommand;
 import et.tms.application.enrollment.enroll.EnrollStudentHandler;
 import et.tms.application.enrollment.port.CourseCatalog;
@@ -156,6 +156,27 @@ class TmsApiApplicationTests {
                                 .andExpect(jsonPath("$.maxCapacity").value(4));
                 mvc.perform(delete(location)).andExpect(status().isNoContent());
                 mvc.perform(get(location)).andExpect(status().isNotFound());
+        }
+
+        @Test
+        void v1CourseListingPreservesFlatPagedResponse() throws Exception {
+                var course = courseService.create(new CreateCourseRequest("VER-901", "Versioned course listing", 3));
+
+                mvc.perform(get("/api/v1/courses").param("search", course.code()))
+                                .andExpect(status().isOk())
+                                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                                .andExpect(jsonPath("$.items", hasSize(1)))
+                                .andExpect(jsonPath("$.items[0].id").value(course.id()))
+                                .andExpect(jsonPath("$.items[0].code").value(course.code()))
+                                .andExpect(jsonPath("$.items[0].title").value(course.title()))
+                                .andExpect(jsonPath("$.items[0].maxCapacity").value(3))
+                                .andExpect(jsonPath("$.items[0].enrollmentCount").value(0))
+                                .andExpect(jsonPath("$.totalCount").value(1))
+                                .andExpect(jsonPath("$.page").value(1))
+                                .andExpect(jsonPath("$.pageSize").value(20))
+                                .andExpect(jsonPath("$.totalPages").value(1))
+                                .andExpect(jsonPath("$.hasPrevious").value(false))
+                                .andExpect(jsonPath("$.hasNext").value(false));
         }
 
         @Test
