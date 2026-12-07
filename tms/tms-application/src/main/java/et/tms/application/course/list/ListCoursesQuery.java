@@ -1,4 +1,4 @@
-package et.tms.application.course;
+package et.tms.application.course.list;
 
 import et.tms.application.common.PagedRequest;
 
