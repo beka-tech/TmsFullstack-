@@ -13,8 +13,9 @@ public class OpenApiConfig {
     GroupedOpenApi v1() {
         return group(
                 "v1",
+                "1.0",
                 "API Version 1.0 (Deprecated)",
-                "et.tms.api.controller.v1"
+                "et.tms.api.course.v1"
         );
     }
 
@@ -22,8 +23,10 @@ public class OpenApiConfig {
     GroupedOpenApi v2() {
         return group(
                 "v2",
+                "2.0",
                 "API Version 2.0",
-                "et.tms.api.controller.v2"
+                "et.tms.api.course.v2",
+                "et.tms.api.enrollment.v2"
         );
     }
 
@@ -33,24 +36,26 @@ public class OpenApiConfig {
                 .group("unversioned")
                 .displayName("Legacy API")
                 .packagesToScan("et.tms.api.course")
+                .pathsToMatch("/api/courses", "/api/courses/**")
                 .build();
     }
 
     private static GroupedOpenApi group(
             String name,
+            String mappingVersion,
             String title,
-            String controllerPackage) {
+            String... controllerPackages) {
 
         return GroupedOpenApi.builder()
                 .group(name)
                 .displayName(title)
-                .packagesToScan(controllerPackage)
-                .addOpenApiCustomizer(substituteVersion(name))
+                .packagesToScan(controllerPackages)
+                .addOpenApiCustomizer(substituteVersion(name, mappingVersion))
                 .build();
     }
 
     private static OpenApiCustomizer substituteVersion(
-            String version) {
+            String version, String mappingVersion) {
 
         return openApi -> {
 
@@ -81,10 +86,12 @@ public class OpenApiConfig {
                     }
                 });
 
-                substituted.addPathItem(
-                        path.replace("{version}", version),
-                        item
-                );
+                // Springdoc may already have substituted the numeric version from the mapping.
+                String mappingPrefix = "/api/" + mappingVersion + "/";
+                String publicPath = path.startsWith(mappingPrefix)
+                        ? "/api/" + version + "/" + path.substring(mappingPrefix.length())
+                        : path.replace("{version}", version);
+                substituted.addPathItem(publicPath, item);
             });
 
             openApi.setPaths(substituted);

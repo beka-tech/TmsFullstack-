@@ -2,6 +2,8 @@ TMS PROJECT - COMMAND CHEATSHEET
 Spring Boot | Maven | Git
 ===========================================================================================
 
+See [the architecture and developer guide](Docs.md) for the API package layout and how to add an endpoint.
+
 Run from the TMS project root.
 ./mvnw = Git Bash; .\mvnw.cmd = Windows CMD / PowerShell.
 

@@ -1,5 +1,6 @@
 package et.tms.api.course;
 
+import et.tms.api.enrollment.v2.EnrollmentsController;
 import et.tms.application.course.CourseResponse;
 
 import org.springframework.stereotype.Component;
@@ -40,9 +41,11 @@ import java.util.List;
 
             // 3. Advertise enrollment only when capacity allows.
             if (course.hasRoom()) {
-                links.add(new LinkDto(
-                        "enroll", "POST", enrollments
-                ));
+                String enroll = MvcUriComponentsBuilder
+                        .fromMethodName(EnrollmentsController.class, "enroll", (Object) null)
+                        .buildAndExpand("v2")
+                        .getPath();
+                links.add(new LinkDto(enroll, "enroll", "POST"));
             }
 
             // 4. Return data with immutable links.

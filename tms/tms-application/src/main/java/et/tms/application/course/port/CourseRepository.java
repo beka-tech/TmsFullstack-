@@ -16,6 +16,8 @@ public interface CourseRepository {
 
     Optional<CourseResponse> findResponseById(long id);
 
+    Optional<CourseResponse> findResponseByCode(String code);
+
     Course save(Course course);
 
     PagedResponse<CourseResponse> search(PagedRequest request);

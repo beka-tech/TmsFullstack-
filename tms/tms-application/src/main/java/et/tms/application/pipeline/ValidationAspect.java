@@ -1,7 +1,6 @@
 package et.tms.application.pipeline;
 
 import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.util.Set;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -25,7 +24,7 @@ public class ValidationAspect {
     Object request = call.getArgs()[0];
     Set<ConstraintViolation<Object>> violations = validator.validate(request);
     if (!violations.isEmpty()) {
-      throw new ConstraintViolationException(violations);
+      throw new RequestValidationException(violations);
     }
     return call.proceed();
   }
