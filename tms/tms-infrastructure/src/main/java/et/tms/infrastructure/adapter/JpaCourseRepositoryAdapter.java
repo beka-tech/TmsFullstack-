@@ -47,6 +47,11 @@ public class JpaCourseRepositoryAdapter implements et.tms.application.course.por
     }
 
     @Override
+    public Optional<CourseResponse> findResponseByCode(String code) {
+        return courses.findResponseByCode(code);
+    }
+
+    @Override
     public Course save(Course course) {
         return courses.saveAndFlush(course);
     }

@@ -1,12 +1,17 @@
 package et.tms.api.error;
 
-import et.tms.api.exception.StudentNotFoundException;
 import et.tms.application.common.ApplicationException;
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
+import et.tms.application.pipeline.RequestValidationException;
+import et.tms.application.student.StudentNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.*;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -97,17 +102,31 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
 
+    @ExceptionHandler(RequestValidationException.class)
+    public ProblemDetail handleRequestValidation(RequestValidationException ex) {
+        Map<String, List<String>> errors = new TreeMap<>();
+        for (var violation : ex.getConstraintViolations()) {
+            errors.computeIfAbsent(violation.getPropertyPath().toString(), field -> new ArrayList<>())
+                    .add(violation.getMessage());
+        }
+        return validationProblem(ProblemDetail.forStatus(HttpStatus.BAD_REQUEST), errors);
+    }
+
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
-        // Spring has already prepared a 400 ("Invalid request content.")
-        ProblemDetail problem = ex.getBody();
-        problem.setTitle("Validation failed");
-        problem.setDetail("One or more fields are invalid.");
-        problem.setProperty("errors", fieldErrors(ex));
+        ProblemDetail problem = validationProblem(ex.getBody(), fieldErrors(ex));
         return handleExceptionInternal(ex, problem, headers, status, request);
     }
+
+    private static ProblemDetail validationProblem(ProblemDetail problem, Map<String, List<String>> errors) {
+        problem.setTitle("Validation failed");
+        problem.setDetail("One or more fields are invalid.");
+        problem.setProperty("errors", errors);
+        return problem;
+    }
+
     private static Map<String, List<String>> fieldErrors(
             MethodArgumentNotValidException ex) {
         Map<String, List<String>> errors = new TreeMap<>();

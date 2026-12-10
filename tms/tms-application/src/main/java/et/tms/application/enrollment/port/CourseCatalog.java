@@ -6,7 +6,7 @@ import et.tms.application.course.CourseResponse;
 import et.tms.application.course.update.UpdateCourseRequest;
 import java.util.Optional;
 
-/** The source of truth for courses. Implemented in Infrastructure. */
+/** Course operations shared by application use cases. */
 public interface CourseCatalog {
   Optional<CourseResponse> findByCode(String code);
 

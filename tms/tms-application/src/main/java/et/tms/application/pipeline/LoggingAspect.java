@@ -19,10 +19,13 @@ public class LoggingAspect {
   @Around(Pipeline.HANDLERS)
   public Object around(ProceedingJoinPoint call) throws Throwable {
     String request = call.getArgs()[0].getClass().getSimpleName();
-    String cid = correlationId();
+    String existingCorrelationId = MDC.get("correlationId");
+    String cid = existingCorrelationId != null ? existingCorrelationId : correlationId();
     long started = System.nanoTime();
     MDC.put("requestName", request); // the "log scope"
-    MDC.put("correlationId", cid);
+    if (existingCorrelationId == null) {
+      MDC.put("correlationId", cid);
+    }
     try {
       log.info("Handling {} (cid={})", request, cid);
       Object response = call.proceed();
@@ -35,7 +38,9 @@ public class LoggingAspect {
       throw ex;
     } finally {
       MDC.remove("requestName");
-      MDC.remove("correlationId");
+      if (existingCorrelationId == null) {
+        MDC.remove("correlationId");
+      }
     }
   }
 

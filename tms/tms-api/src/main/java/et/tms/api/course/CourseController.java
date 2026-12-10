@@ -5,8 +5,9 @@ import et.tms.application.course.create.CreateCourseRequest;
 import et.tms.application.course.update.UpdateCourseRequest;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.common.PagedResponse;
-import et.tms.domain.entity.Course;
-import et.tms.infrastructure.service.CourseService;
+import et.tms.application.course.CourseService;
+import et.tms.application.course.list.ListCoursesHandler;
+import et.tms.application.course.list.ListCoursesQuery;
 
 import java.net.URI;
 
@@ -28,12 +29,13 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 public class CourseController {
         private final CourseService courses;
+        private final ListCoursesHandler listCourses;
         private final CourseAssembler assembler;
 
-        public CourseController(CourseService courses, CourseAssembler assembler) {
+        public CourseController(CourseService courses, ListCoursesHandler listCourses, CourseAssembler assembler) {
                 this.courses = courses;
+                this.listCourses = listCourses;
                 this.assembler = assembler;
-
         }
 
         @GetMapping
@@ -41,7 +43,7 @@ public class CourseController {
                         + "list of TMS courses. pageSize is capped at 50.")
         @ApiResponse(responseCode = "200", description = "One page of courses")
         public PagedResponse<CourseResponse> list(PagedRequest request) {
-                return courses.search(request);
+                return listCourses.handle(new ListCoursesQuery(request));
         }
 
         @GetMapping("/{id}")
