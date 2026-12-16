@@ -1,0 +1,44 @@
+@base = http://localhost:8080
+@cacheName = courses
+
+### First read (check loader logs to confirm this route uses CachedCourses)
+GET {{base}}/api/v2/courses
+
+### Repeat before expiry (compare counters and loader logs)
+GET {{base}}/api/v2/courses
+
+### Course cache hits (repeat the same course request before expiry)
+GET {{base}}/actuator/metrics/cache.gets?tag=cache:{{cacheName}}&tag=result:hit
+
+### Course cache misses (read an uncached course)
+GET {{base}}/actuator/metrics/cache.gets?tag=cache:{{cacheName}}&tag=result:miss
+
+### Selected cache (gets)
+GET {{base}}/actuator/metrics/cache.gets?tag=cache:{{cacheName}}
+
+### All caches (gets)
+GET {{base}}/actuator/metrics/cache.gets
+
+### Selected cache (size)
+GET {{base}}/actuator/metrics/cache.size?tag=cache:{{cacheName}}
+
+### All caches (size)
+GET {{base}}/actuator/metrics/cache.size
+
+### Selected cache (puts)
+GET {{base}}/actuator/metrics/cache.puts?tag=cache:{{cacheName}}
+
+### All caches (puts)
+GET {{base}}/actuator/metrics/cache.puts
+
+### Selected cache (evictions)
+GET {{base}}/actuator/metrics/cache.evictions?tag=cache:{{cacheName}}
+
+### All caches (evictions)
+GET {{base}}/actuator/metrics/cache.evictions
+
+### Selected cache (eviction.weight)
+GET {{base}}/actuator/metrics/cache.eviction.weight?tag=cache:{{cacheName}}
+
+### All caches (eviction.weight)
+GET {{base}}/actuator/metrics/cache.eviction.weight

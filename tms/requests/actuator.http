@@ -1,0 +1,238 @@
+@base = http://localhost:8080
+
+### Baseline (expected UP when database is available)
+GET {{base}}/actuator/health
+
+### List registered meters (check here if a metric returns 404)
+GET {{base}}/actuator/metrics
+
+### HTTP requests (count and duration)
+GET {{base}}/actuator/metrics/http.server.requests
+
+### JVM memory used
+GET {{base}}/actuator/metrics/jvm.memory.used
+
+### JVM memory max
+GET {{base}}/actuator/metrics/jvm.memory.max
+
+### JVM memory committed
+GET {{base}}/actuator/metrics/jvm.memory.committed
+
+### JVM buffer memory used
+GET {{base}}/actuator/metrics/jvm.buffer.memory.used
+
+### JVM buffer count
+GET {{base}}/actuator/metrics/jvm.buffer.count
+
+### JVM threads live
+GET {{base}}/actuator/metrics/jvm.threads.live
+
+### JVM threads peak
+GET {{base}}/actuator/metrics/jvm.threads.peak
+
+### JVM threads daemon
+GET {{base}}/actuator/metrics/jvm.threads.daemon
+
+### JVM threads states
+GET {{base}}/actuator/metrics/jvm.threads.states
+
+### JVM gc pause
+GET {{base}}/actuator/metrics/jvm.gc.pause
+
+### JVM gc memory allocated
+GET {{base}}/actuator/metrics/jvm.gc.memory.allocated
+
+### JVM gc memory promoted
+GET {{base}}/actuator/metrics/jvm.gc.memory.promoted
+
+### JVM gc live data size
+GET {{base}}/actuator/metrics/jvm.gc.live.data.size
+
+### JVM gc max data size
+GET {{base}}/actuator/metrics/jvm.gc.max.data.size
+
+### JVM gc overhead
+GET {{base}}/actuator/metrics/jvm.gc.overhead
+
+### JVM classes loaded
+GET {{base}}/actuator/metrics/jvm.classes.loaded
+
+### JVM classes unloaded
+GET {{base}}/actuator/metrics/jvm.classes.unloaded
+
+### hikaricp connections
+GET {{base}}/actuator/metrics/hikaricp.connections
+
+### system cpu usage
+GET {{base}}/actuator/metrics/system.cpu.usage
+
+### system cpu count
+GET {{base}}/actuator/metrics/system.cpu.count
+
+### process cpu usage
+GET {{base}}/actuator/metrics/process.cpu.usage
+
+### process cpu time
+GET {{base}}/actuator/metrics/process.cpu.time
+
+### process uptime
+GET {{base}}/actuator/metrics/process.uptime
+
+### process start time
+GET {{base}}/actuator/metrics/process.start.time
+
+### disk free
+GET {{base}}/actuator/metrics/disk.free
+
+### disk total
+GET {{base}}/actuator/metrics/disk.total
+
+### application started time
+GET {{base}}/actuator/metrics/application.started.time
+
+### application ready time
+GET {{base}}/actuator/metrics/application.ready.time
+
+### logback events
+GET {{base}}/actuator/metrics/logback.events
+
+### HTTP method (GET)
+GET {{base}}/actuator/metrics/http.server.requests?tag=method:GET
+
+### HTTP method (POST)
+GET {{base}}/actuator/metrics/http.server.requests?tag=method:POST
+
+### HTTP method (PUT)
+GET {{base}}/actuator/metrics/http.server.requests?tag=method:PUT
+
+### HTTP method (PATCH)
+GET {{base}}/actuator/metrics/http.server.requests?tag=method:PATCH
+
+### HTTP method (DELETE)
+GET {{base}}/actuator/metrics/http.server.requests?tag=method:DELETE
+
+### HTTP status (200)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:200
+
+### HTTP status (201)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:201
+
+### HTTP status (202)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:202
+
+### HTTP status (204)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:204
+
+### HTTP status (400)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:400
+
+### HTTP status (401)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:401
+
+### HTTP status (403)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:403
+
+### HTTP status (404)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:404
+
+### HTTP status (409)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:409
+
+### HTTP status (429)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:429
+
+### HTTP status (500)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:500
+
+### HTTP status (503)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:503
+
+### HTTP outcome (SUCCESS)
+GET {{base}}/actuator/metrics/http.server.requests?tag=outcome:SUCCESS
+
+### HTTP outcome (REDIRECTION)
+GET {{base}}/actuator/metrics/http.server.requests?tag=outcome:REDIRECTION
+
+### HTTP outcome (CLIENT_ERROR)
+GET {{base}}/actuator/metrics/http.server.requests?tag=outcome:CLIENT_ERROR
+
+### HTTP outcome (SERVER_ERROR)
+GET {{base}}/actuator/metrics/http.server.requests?tag=outcome:SERVER_ERROR
+
+### JVM state (runnable)
+GET {{base}}/actuator/metrics/jvm.threads.states?tag=state:runnable
+
+### JVM state (blocked)
+GET {{base}}/actuator/metrics/jvm.threads.states?tag=state:blocked
+
+### JVM state (waiting)
+GET {{base}}/actuator/metrics/jvm.threads.states?tag=state:waiting
+
+### JVM state (timed-waiting)
+GET {{base}}/actuator/metrics/jvm.threads.states?tag=state:timed-waiting
+
+### LOGBACK level (error)
+GET {{base}}/actuator/metrics/logback.events?tag=level:error
+
+### LOGBACK level (warn)
+GET {{base}}/actuator/metrics/logback.events?tag=level:warn
+
+### LOGBACK level (info)
+GET {{base}}/actuator/metrics/logback.events?tag=level:info
+
+### LOGBACK level (debug)
+GET {{base}}/actuator/metrics/logback.events?tag=level:debug
+
+### LOGBACK level (trace)
+GET {{base}}/actuator/metrics/logback.events?tag=level:trace
+
+### JVM area (heap)
+GET {{base}}/actuator/metrics/jvm.memory.used?tag=area:heap
+
+### JVM area (nonheap)
+GET {{base}}/actuator/metrics/jvm.memory.used?tag=area:nonheap
+
+### Maximum heap memory
+GET {{base}}/actuator/metrics/jvm.memory.max?tag=area:heap
+
+### HIKARICP connections (active)
+GET {{base}}/actuator/metrics/hikaricp.connections.active
+
+### HIKARICP connections (idle)
+GET {{base}}/actuator/metrics/hikaricp.connections.idle
+
+### HIKARICP connections (pending)
+GET {{base}}/actuator/metrics/hikaricp.connections.pending
+
+### HIKARICP connections (max)
+GET {{base}}/actuator/metrics/hikaricp.connections.max
+
+### HIKARICP connections (min)
+GET {{base}}/actuator/metrics/hikaricp.connections.min
+
+### HIKARICP connections (acquire)
+GET {{base}}/actuator/metrics/hikaricp.connections.acquire
+
+### HIKARICP connections (usage)
+GET {{base}}/actuator/metrics/hikaricp.connections.usage
+
+### HIKARICP connections (creation)
+GET {{base}}/actuator/metrics/hikaricp.connections.creation
+
+### HIKARICP connections (timeout)
+GET {{base}}/actuator/metrics/hikaricp.connections.timeout
+
+### JDBC connections (active)
+GET {{base}}/actuator/metrics/jdbc.connections.active
+
+### JDBC connections (idle)
+GET {{base}}/actuator/metrics/jdbc.connections.idle
+
+### JDBC connections (max)
+GET {{base}}/actuator/metrics/jdbc.connections.max
+
+### JDBC connections (min)
+GET {{base}}/actuator/metrics/jdbc.connections.min
+
+### Unknown metric (expected 404)
+GET {{base}}/actuator/metrics/unknown.metric

@@ -1,0 +1,18 @@
+@base = http://localhost:8080
+@keyA = replace-with-local-key-a
+@keyB = replace-with-local-key-b
+
+### Lab template (repeat until quota is exhausted, inspect 429 and Retry-After)
+GET {{base}}/api/v2/courses
+X-Api-Key: {{keyA}}
+
+### Independent caller (expect success if quota remains)
+GET {{base}}/api/v2/courses
+X-Api-Key: {{keyB}}
+
+### Retry caller A after Retry-After
+GET {{base}}/api/v2/courses
+X-Api-Key: {{keyA}}
+
+### Check recorded 429 responses (requires matching observations)
+GET {{base}}/actuator/metrics/http.server.requests?tag=status:429
