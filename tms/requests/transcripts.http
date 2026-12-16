@@ -1,0 +1,20 @@
+@base = http://localhost:8080
+@studentId = REPLACE_TEST_ID
+@key = transcript-lab-001
+@reportId = replace-from-location
+
+### Lab template (expect 202, copy reportId from Location, repeat with same key to test replay)
+POST {{base}}/api/v2/transcripts
+Idempotency-Key: {{key}}
+Content-Type: application/json
+
+{"studentId":{{studentId}}}
+
+### Poll until READY or FAILED
+GET {{base}}/api/v2/transcripts/{{reportId}}
+
+### Missing idempotency key (check validation)
+POST {{base}}/api/v2/transcripts
+Content-Type: application/json
+
+{"studentId":{{studentId}}}
