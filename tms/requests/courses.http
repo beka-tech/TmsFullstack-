@@ -1,0 +1,33 @@
+@base = http://localhost:8080
+@courseId = REPLACE_TEST_ID
+@courseCode = TMS-701
+
+### Legacy list
+GET {{base}}/api/courses
+
+### Version 1 (inspect deprecation headers)
+GET {{base}}/api/v1/courses
+
+### Version 2
+GET {{base}}/api/v2/courses
+
+### Unsupported version (expect 400)
+GET {{base}}/api/v3/courses
+
+### Create a test course (use a unique code and copy the returned id)
+POST {{base}}/api/courses
+Content-Type: application/json
+
+{"code":"{{courseCode}}","title":"Cache Lab","maxCapacity":30}
+
+### Lookup by id
+GET {{base}}/api/courses/{{courseId}}
+
+### Invalid capacity (expect 400)
+POST {{base}}/api/courses
+Content-Type: application/json
+
+{"code":"TMS-702","title":"Invalid capacity","maxCapacity":-1}
+
+### Delete only a disposable test course (set courseId first)
+DELETE {{base}}/api/courses/{{courseId}}

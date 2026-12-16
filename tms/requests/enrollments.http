@@ -1,0 +1,18 @@
+@base = http://localhost:8080
+@studentId = REPLACE_TEST_ID
+@courseCode = TMS-701
+
+### Enroll an existing student (repeat after success to test 409)
+POST {{base}}/api/v2/enrollments
+Content-Type: application/json
+
+{"studentId":{{studentId}},"courseCode":"{{courseCode}}"}
+
+### Invalid course code (expect 400)
+POST {{base}}/api/v2/enrollments
+Content-Type: application/json
+
+{"studentId":{{studentId}},"courseCode":"invalid"}
+
+### Verify schedule
+GET {{base}}/api/v2/enrollments/{{studentId}}/schedule

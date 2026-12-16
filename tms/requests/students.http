@@ -1,0 +1,21 @@
+@base = http://localhost:8080
+@studentId = REPLACE_TEST_ID
+@version = 0
+
+### First page
+GET {{base}}/api/students?page=1
+
+### Invalid page (expect 400)
+GET {{base}}/api/students?page=0
+
+### Lookup (copy current version before updating)
+GET {{base}}/api/students/{{studentId}}
+
+### Update a disposable student only
+PUT {{base}}/api/students/{{studentId}}
+Content-Type: application/json
+
+{"name":"Test Student","gpa":3.5,"version":{{version}}}
+
+### Soft delete only a disposable student
+DELETE {{base}}/api/students/{{studentId}}
