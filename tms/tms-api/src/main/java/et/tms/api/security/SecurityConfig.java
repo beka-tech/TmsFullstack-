@@ -13,56 +13,55 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 public class SecurityConfig {
 
-    @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        @Bean
+        SecurityFilterChain api(HttpSecurity http) throws Exception {
 
-        http
-                .csrf(csrf -> csrf.disable())
+                http
+                                .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-                )
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(
+                                                                SessionCreationPolicy.STATELESS))
 
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(
-                                        HttpStatus.UNAUTHORIZED
-                                )
-                        )
-                )
+                                .exceptionHandling(ex -> ex
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(
+                                                                                HttpStatus.UNAUTHORIZED)))
 
-                .authorizeHttpRequests(auth -> auth
+                                .authorizeHttpRequests(auth -> auth
 
-                        // Public Scalar API documentation
-                        .requestMatchers(
-                                "/docs",
-                                "/docs/**",
-                                "/v3/api-docs",
-                                "/v3/api-docs/**",
-                                "/v3/api-docs.yaml"
-                        ).permitAll()
+                                                // Public Scalar API documentation
+                                                .requestMatchers(
+                                                                "/docs",
+                                                                "/docs/**",
+                                                                "/v3/api-docs",
+                                                                "/v3/api-docs/**",
+                                                                "/v3/api-docs.yaml")
+                                                .permitAll()
 
-                        // Protected assessment endpoints
-                        .requestMatchers(
-                                "/api/assessments/**"
-                        ).authenticated()
+                                                // Protected assessment endpoints
+                                                .requestMatchers(
+                                                                "/api/assessments/**")
+                                                .authenticated()
 
-                        // Other API endpoints
-                        .requestMatchers(
-                                "/api/**"
-                        ).permitAll()
+                                                // Other API endpoints
+                                                .requestMatchers(
+                                                                "/api/**")
+                                                .permitAll()
 
-                        // Deny all unspecified requests
-                        .anyRequest().denyAll()
-                )
+                                                // Actuator endpoint (local development)
+                                                .requestMatchers(
+                                                                "/actuator/health/**",
+                                                                "/actuator/metrics/**")
+                                                .permitAll()
 
-                .addFilterBefore(
-                        new TrainingAuthFilter(),
-                        UsernamePasswordAuthenticationFilter.class
-                );
+                                                // Deny all unspecified requests
+                                                .anyRequest().denyAll())
 
-        return http.build();
-    }
+                                .addFilterBefore(
+                                                new TrainingAuthFilter(),
+                                                UsernamePasswordAuthenticationFilter.class);
+
+                return http.build();
+        }
 }
