@@ -1,7 +1,6 @@
 package et.tms.application.course.list;
 
 import et.tms.application.common.PagedResponse;
-import et.tms.application.common.PagedResponse;
 import et.tms.application.pipeline.RequestHandler;
 import et.tms.application.course.CourseResponse;
 import et.tms.application.course.port.CachedCourses;
