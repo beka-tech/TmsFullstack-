@@ -2,6 +2,8 @@
 
 TMS is a Spring Boot REST API for courses, students, enrollments, and registrar reports. The project uses a Maven parent with four modules. `tms-api` is the runnable application; the other modules produce library JARs.
 
+For the business workflows, example requests, and implementation status, see [TMS business use cases](docs/tms-use-cases.md).
+
 ## 1. Project layout
 
 Run Maven commands from `tms/`, the directory containing the parent [pom.xml](pom.xml). The current Git repository root is one directory above it, at `TmsFullstack/`.
