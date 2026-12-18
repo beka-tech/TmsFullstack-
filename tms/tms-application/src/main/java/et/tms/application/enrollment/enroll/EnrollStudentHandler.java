@@ -3,6 +3,7 @@ package et.tms.application.enrollment.enroll;
 import et.tms.application.common.EnrollmentError;
 import et.tms.application.common.Result;
 import et.tms.application.course.CourseResponse;
+import et.tms.application.course.port.CachedCourses;
 import et.tms.application.pipeline.RequestHandler;
 import et.tms.application.enrollment.port.CourseCatalog;
 import et.tms.application.enrollment.port.EnrollmentRegistry;
@@ -13,11 +14,14 @@ public class EnrollStudentHandler
     implements RequestHandler<EnrollStudentCommand, Result<EnrollmentCreated, EnrollmentError>> {
   private final CourseCatalog courses;
   private final EnrollmentRegistry enrollments;
+  private final CachedCourses cache;
 
   public EnrollStudentHandler(CourseCatalog courses,
-      EnrollmentRegistry enrollments) {
+      EnrollmentRegistry enrollments, CachedCourses cache) {
     this.courses = courses;
     this.enrollments = enrollments;
+    this.cache = cache;
+
   }
 
   @Override
@@ -42,6 +46,8 @@ public class EnrollStudentHandler
           course.title(), course.maxCapacity()));
     }
     long id = enrollments.add(command.studentId(), course.id());
+
+    cache.invalidate();
     return Result.success(new EnrollmentCreated(
         id, command.studentId(), course.code()));
   }
