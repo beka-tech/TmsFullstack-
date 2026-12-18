@@ -8,6 +8,7 @@ import et.tms.application.common.PagedResponse;
 import et.tms.application.course.CourseService;
 import et.tms.application.course.list.ListCoursesHandler;
 import et.tms.application.course.list.ListCoursesQuery;
+import et.tms.application.course.port.CachedCourses;
 
 import java.net.URI;
 
@@ -31,11 +32,14 @@ public class CourseController {
         private final CourseService courses;
         private final ListCoursesHandler listCourses;
         private final CourseAssembler assembler;
+        private final CachedCourses cache;
 
-        public CourseController(CourseService courses, ListCoursesHandler listCourses, CourseAssembler assembler) {
+        public CourseController(CourseService courses, ListCoursesHandler listCourses, CourseAssembler assembler,
+                        CachedCourses cache) {
                 this.courses = courses;
                 this.listCourses = listCourses;
                 this.assembler = assembler;
+                this.cache = cache;
         }
 
         @GetMapping
@@ -80,6 +84,7 @@ public class CourseController {
         public ResponseEntity<Void> update(@PathVariable Long id,
                         @Valid @RequestBody UpdateCourseRequest request) {
                 courses.update(id, request);
+                cache.invalidate();
                 return ResponseEntity.noContent().build();
         }
 
@@ -90,6 +95,7 @@ public class CourseController {
         @ApiResponse(responseCode = "404", description = "Course not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
         public ResponseEntity<Void> delete(@PathVariable Long id) {
                 courses.delete(id);
+                cache.invalidate();
                 return ResponseEntity.noContent().build();
         }
 
