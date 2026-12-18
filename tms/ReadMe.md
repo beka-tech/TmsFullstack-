@@ -70,3 +70,5 @@ HEAD Current checked-out commit or branch reference
 
 Note: Rebuilding can resolve stale artifacts, but missing packages may also
 require correcting imports, module dependencies, or package declarations.
+
+./mvnw -q clean install -DskipTests
