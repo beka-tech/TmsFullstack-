@@ -1,10 +1,13 @@
 package et.tms.api.error;
 
+import et.tms.api.ratelimit.RateLimitExceededException;
 import et.tms.application.common.ApplicationException;
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
 import et.tms.application.pipeline.RequestValidationException;
 import et.tms.application.student.StudentNotFoundException;
+
+import org.aspectj.lang.annotation.After;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +33,7 @@ import java.util.TreeMap;
 
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail handleApplicationNotFound(NotFoundException ex) {
         return applicationProblem(HttpStatus.NOT_FOUND, ex);
@@ -47,32 +52,30 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(TmsDatabaseException.class)
-    public ProblemDetail handleDatabaseException(TmsDatabaseException ex){
+    public ProblemDetail handleDatabaseException(TmsDatabaseException ex) {
         log.error("Enrollment database is unavailable ", ex);
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                "The enrollment database is temporarily unavailable."
-        );
+                "The enrollment database is temporarily unavailable.");
 
         problem.setTitle("Database unavailable");
 
         return problem;
     }
+
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleUnexpectedException(Exception ex){
+    public ProblemDetail handleUnexpectedException(Exception ex) {
         log.error("Unexpected error occurred ", ex);
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "An Unexpected error occurred "
-        );
+                "An Unexpected error occurred ");
 
         problem.setTitle("Internal server error");
 
         return problem;
     }
-
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ProblemDetail> handleOptimisticLock(
@@ -80,8 +83,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
-                "Student was modified. Fetch the latest version and retry."
-        );
+                "Student was modified. Fetch the latest version and retry.");
 
         problem.setTitle("Concurrent modification");
 
@@ -90,17 +92,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(problem);
     }
 
-
     @ExceptionHandler(StudentNotFoundException.class)
     public ProblemDetail handleNotFound(
-            StudentNotFoundException ex
-    ) {
+            StudentNotFoundException ex) {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND,
-                ex.getMessage()
-        );
+                ex.getMessage());
     }
-
 
     @ExceptionHandler(RequestValidationException.class)
     public ProblemDetail handleRequestValidation(RequestValidationException ex) {
@@ -137,5 +135,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return errors;
     }
 
-
+    @ExceptionHandler(RateLimitExceededException.class)
+    ResponseEntity<ProblemDetail> tooMany(RateLimitExceededException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Too many requests");
+        problem.setType(URI.create(
+                "https://tms.local/errors/rate_limit_exceeded"));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER,
+                        String.valueOf(ex.retryAfterSeconds()))
+                .body(problem);
+    }
 }

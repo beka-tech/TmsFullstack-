@@ -8,7 +8,7 @@ public enum ApiKeyTier {
   FREE(30, 10),
   PAID(200, 100);
 
-  public static final Duration REFILL_PREIOD = Duration.ofSeconds(10);
+  public static final Duration REFILL_PERIOD = Duration.ofSeconds(10);
 
   private final int capacity;
   private final int refillTokens;
