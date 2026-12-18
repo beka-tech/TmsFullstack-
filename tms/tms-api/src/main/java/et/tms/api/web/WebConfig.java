@@ -1,5 +1,6 @@
 package et.tms.api.web;
 
+import et.tms.api.ratelimit.ConcurrencyInterceptor;
 import et.tms.api.ratelimit.RateLimitInterceptor;
 
 import java.net.URI;
@@ -19,15 +20,18 @@ public class WebConfig implements WebMvcConfigurer {
         private final AuditLogInterceptor auditLog;
         private final VersionHeadersInterceptor versionHeaders;
         private final RateLimitInterceptor rateLimit;
+        private final ConcurrencyInterceptor concurrency;
 
         public WebConfig(
                         AuditLogInterceptor auditLog,
                         VersionHeadersInterceptor versionHeaders,
-                        RateLimitInterceptor rateLimit) {
+                        RateLimitInterceptor rateLimit,
+                        ConcurrencyInterceptor concurrency) {
 
                 this.auditLog = auditLog;
                 this.versionHeaders = versionHeaders;
                 this.rateLimit = rateLimit;
+                this.concurrency = concurrency;
         }
 
         @Override
@@ -44,6 +48,10 @@ public class WebConfig implements WebMvcConfigurer {
                 registry.addInterceptor(rateLimit)
                                 .addPathPatterns("/api/**")
                                 .order(2);
+
+                registry.addInterceptor(concurrency)
+                                .addPathPatterns("/api/*/transcripts")
+                                .order(3);
 
         }
 
