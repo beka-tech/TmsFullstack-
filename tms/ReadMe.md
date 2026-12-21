@@ -31,6 +31,33 @@ Compile API and dependencies ./mvnw -pl tms-api -am compile
 Git Bash ./mvnw -pl tms-api spring-boot:run
 Windows CMD / PowerShell .\mvnw.cmd -pl tms-api spring-boot:run
 
+### Transcript API keys in Git Bash
+
+On a fresh checkout, copy `.env.example` to `.env` in `tms/` and fill in the
+two different API keys. Store each raw value without quotes or a header prefix.
+Keep `.env` private and use LF line endings.
+
+From `tms/`, run this once in each Git Bash terminal, including the one that
+starts Maven. The file builds the full paid header in `KEY`.
+
+```bash
+source .env && export KEY TMS_PAID_API_KEY TMS_FREE_API_KEY
+```
+
+Spring also reads `.env` when its working directory is `tms/`. Restart the API
+after changing keys. A blank key leaves that tier disabled.
+
+```bash
+curl -i -H "$KEY" http://localhost:8080/api/v2/courses
+curl -i -H "$KEY" -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: transcript-lab-001' \
+  -d '{"studentId":1}' http://localhost:8080/api/v2/transcripts
+```
+
+The API key selects a rate limit. The idempotency key identifies one transcript
+request and its retries. When the background worker is available, use the same
+`-H "$KEY"` when polling the returned `Location`.
+
 4.  GIT - PUSH BRANCH
 
 ## Goal Command

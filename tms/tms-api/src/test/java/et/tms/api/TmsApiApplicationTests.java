@@ -2,6 +2,8 @@ package et.tms.api;
 
 import com.jayway.jsonpath.JsonPath;
 import et.tms.api.config.PaymentProperties;
+import et.tms.api.ratelimit.ApiKeyResolver;
+import et.tms.api.ratelimit.ApiKeyTier;
 import et.tms.application.common.PagedRequest;
 import et.tms.application.course.CourseResponse;
 import et.tms.application.course.CourseService;
@@ -21,7 +23,9 @@ import et.tms.infrastructure.repository.CourseRepository;
 import et.tms.infrastructure.repository.EnrollmentRepository;
 import et.tms.infrastructure.repository.StudentRepository;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -29,6 +33,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Propagation;
@@ -41,6 +46,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -76,6 +83,26 @@ class TmsApiApplicationTests {
         EnrollmentRepository enrollments;
         @Autowired
         PaymentProperties payments;
+        @MockitoBean
+        ApiKeyResolver apiKeyResolver;
+
+        @BeforeEach
+        void isolateAnonymousClient(TestInfo test) {
+                // Database rollbacks do not reset the interceptor's in-memory buckets.
+                var client = new ApiKeyResolver.Client("test:" + test.getDisplayName(), ApiKeyTier.ANONYMOUS);
+                when(apiKeyResolver.resolve(any())).thenReturn(client);
+        }
+
+        @Test
+        void anonymousClientIsRateLimitedWithinOneTest() throws Exception {
+                for (int i = 0; i < ApiKeyTier.ANONYMOUS.capacity(); i++) {
+                        mvc.perform(get("/api/v2/courses/CS-101")).andExpect(status().isOk());
+                }
+                mvc.perform(get("/api/students"))
+                                .andExpect(status().isTooManyRequests())
+                                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
+                                .andExpect(jsonPath("$.type").value("https://tms.local/errors/rate_limit_exceeded"));
+        }
 
         @Test
         void contextDiscoversEntitiesRepositoriesServicesSeedersAndProperties() {
