@@ -32,3 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 /tms.log
+
+# Local API keys
+.env
+.env.*
+!.env.example

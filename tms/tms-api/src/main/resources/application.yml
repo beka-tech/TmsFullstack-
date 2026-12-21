@@ -2,6 +2,8 @@
 spring:
   application:
     name: tms-api
+  config:
+    import: "optional:file:./.env[.properties]"
 
   # PostgreSQL Database
   datasource:
@@ -51,6 +53,8 @@ springdoc:
 
 # TMS Business Configuration
 tms:
+  transcripts:
+    work-duration: 5s # Simulated PDF generation time
   payments:
     gateway-url: ${TMS_PAYMENTS_GATEWAY_URL:https://pay.example.et/api}
     max-deposit-birr: 5000
