@@ -2,6 +2,7 @@ package et.tms.api.error;
 
 import et.tms.api.ratelimit.RateLimitExceededException;
 import et.tms.application.common.ApplicationException;
+import et.tms.application.common.CapacityExceededException;
 import et.tms.application.common.ConflictException;
 import et.tms.application.common.NotFoundException;
 import et.tms.application.pipeline.RequestValidationException;
@@ -42,6 +43,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleApplicationConflict(ConflictException ex) {
         return applicationProblem(HttpStatus.CONFLICT, ex);
+    }
+
+    @ExceptionHandler(CapacityExceededException.class)
+    ResponseEntity<ProblemDetail> full(CapacityExceededException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "5")
+                .body(applicationProblem(HttpStatus.SERVICE_UNAVAILABLE, ex));
     }
 
     private static ProblemDetail applicationProblem(

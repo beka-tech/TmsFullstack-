@@ -326,6 +326,27 @@ class TmsApiApplicationTests {
         }
 
         @Test
+        void v2TranscriptRequestReturnsLocationOfReportStatus() throws Exception {
+                long studentId = students.findAll().getFirst().getId();
+                var response = mvc.perform(post("/api/v2/transcripts")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"studentId\":%d}".formatted(studentId)))
+                                .andExpect(status().isAccepted())
+                                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "5"))
+                                .andExpect(jsonPath("$.reportId").isNotEmpty())
+                                .andReturn().getResponse();
+
+                String reportId = JsonPath.read(response.getContentAsString(), "$.reportId");
+                String location = response.getHeader(HttpHeaders.LOCATION);
+                assertThat(location).endsWith("/api/v2/transcripts/" + reportId + "/status");
+
+                mvc.perform(get(location))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.reportId").value(reportId))
+                                .andExpect(jsonPath("$.studentId").value(studentId));
+        }
+
+        @Test
         void v2EnrollmentReturnsLocationOfStudentSchedule() throws Exception {
                 var student = students.saveAndFlush(new Student("TMS-API-V2-001", "API Test Student",
                                 new BigDecimal("3.50")));
