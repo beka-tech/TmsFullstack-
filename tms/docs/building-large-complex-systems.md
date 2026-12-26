@@ -1,16 +1,19 @@
-I understand what you're asking now. You want a **complete software engineering approach that you can follow whenever you're given a large, complex system to build**, whether it's a university management system, hospital management system, banking application, ERP or restaurant POS.
+# TMS project design
 
-You want to know:
+The registrar sees one seat left in January's Java class. Meron and Dawit both want it. Follow the decision from project scope through the database transaction to the message each learner receives.
 
-- Where do I start?
-- When do I design the database?
-- When do I decide the architecture?
-- When do I start coding?
-- Which feature should I implement first?
-- How do I manage complexity as the application grows?
-- How do I know whether I'm building it correctly?
+| Roadmap stage | TMS deliverable |
+| --- | --- |
+| [02. Scope and Planning](roadmap.md) | Three releases with acceptance checks for the training center |
+| [03. System Decomposition](modules.md) | Ownership of the student, course, offering, enrollment and credential |
+| [04. Use Case Design](tms-use-cases.md) | 35 workflows and a two-seat exercise with the seeded seminar |
+| [05. Business Rules](business-rules.md) | Booking decisions, reporting boundaries and a proposed grading policy |
+| [06. Domain Modeling](domain-model.md) | Current entities and a model for repeat attempts and corrections |
+| [07. Database Design](database-design.md) | PostgreSQL through V9, a verification query and proposed migrations |
+| [08. Architecture Design](architecture-design.md) | Transaction boundaries, course caching and transcript processing |
+| [09. API and UI Design](api-ui-design.md) | HTTP contracts, recovery actions and a [clickable registrar prototype](registrar-prototype.html) |
 
-Let me give you a repeatable engineering workflow that you can use throughout your career.
+These chapters distinguish working endpoints, demos and proposed features. The general software development guide below uses illustrative examples and its own step numbering.
 
 # 1. The complete software development roadmap
 

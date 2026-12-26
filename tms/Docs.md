@@ -1,8 +1,8 @@
 # TMS Architecture and Developer Guide
 
-TMS is a Spring Boot REST API for courses, students, enrollments, and registrar reports. The project uses a Maven parent with four modules. `tms-api` is the runnable application; the other modules produce library JARs.
+TMS is a Spring Boot REST API for courses, students, enrollments, registrar reports and a transcript processing demo. The project uses a Maven parent with four modules. `tms-api` is the runnable application. The other modules produce library JARs.
 
-For the business workflows, example requests, and implementation status, see [TMS business use cases](docs/tms-use-cases.md).
+The [TMS project design, stages 02–09](docs/roadmap.md) follows a learner from registration to a verifiable record. See [TMS business use cases](docs/tms-use-cases.md) for current coverage and [API and UI design](docs/api-ui-design.md) for request examples and the proposed registrar workflow.
 
 ## 1. Project layout
 
@@ -32,7 +32,8 @@ tms/
 |       |-- enrollment/              Enrollment commands, queries, handlers, and ports
 |       |-- pipeline/                Handler logging and validation
 |       |-- report/                  Registrar query contract and report projections
-|       `-- student/                 Student use-case contract and result
+|       |-- student/                 Student use-case contract and result
+|       `-- transcript/              Job states, request handler, queue and status ports
 |
 |-- tms-infrastructure/
 |   |-- pom.xml
@@ -41,7 +42,9 @@ tms/
 |   |   |-- adapter/                 Application port implementations backed by JPA
 |   |   |-- persistence/             Course-scoped enrollment queries
 |   |   |-- service/                 JPA implementations for student and registrar
-|   |   `-- seeder/                  Development data seeders
+|   |   |-- seeder/                  Development data seeders
+|   |   |-- caching/                 Course cache, keys and metrics
+|   |   `-- transcripts/             In-memory status store, queue and worker
 |   `-- src/main/resources/db/migration/  Flyway migrations V1 through V9
 |
 `-- tms-api/
@@ -57,6 +60,8 @@ tms/
     |   |-- student/                Student and admin endpoints with their HTTP DTOs
     |   |-- registrar/              Registrar reports
     |   |-- assessment/             Assessment result placeholder
+    |   |-- transcripts/            v2 request, status and sample download
+    |   |-- ratelimit/              Client quotas and transcript submission limits
     |   |-- error/                  Shared ProblemDetail translation
     |   |-- web/                    MVC configuration, version headers, request logging
     |   |-- security/               Security filter chain and training authentication
@@ -98,11 +103,12 @@ The API is organized by feature. Keep a controller and its HTTP records or link 
 
 | Flow | Service or handler | Persistence boundary |
 | --- | --- | --- |
-| Unversioned, v1, and v2 course listing | `ListCoursesHandler` | `CourseCatalog` calls `CourseService` and the JPA course adapter applies filtering, sorting, and paging |
-| Course CRUD and course-scoped enrollment reads | `CourseService` and `CourseEnrollmentService` | Application course and enrollment repository ports with JPA adapters |
+| Unversioned, v1, and v2 course listing | `ListCoursesHandler` | `CachedCourses` loads misses through `CourseService` and the JPA course adapter |
+| Course CRUD and course-scoped enrollment reads | `CourseService` and `CourseEnrollmentService` | Course operations use JPA adapters. Roster reads call Spring Data repositories directly. |
 | v2 enrollment and student schedule | `EnrollStudentHandler` and `GetStudentScheduleHandler` | `CourseCatalog` and `EnrollmentRegistry` |
 | Student details, updating, and soft deletion | `StudentUseCases` | `JpaStudentUseCases` |
 | Registrar reports | `RegistrarQueries` | `JpaRegistrarQueries` |
+| Transcript requests | `RequestTranscriptHandler` | `EnrollmentRegistry` checks the student. The job and status live in memory. |
 
 The existing student and registrar listings expose Spring Data `Page` and `Slice` JSON. Their application interfaces retain those return types for compatibility. Course listing uses `PagedResponse`, which the v2 controller maps to its own envelope. The legacy in-memory enrollment routes retain a separate store.
 
@@ -233,6 +239,9 @@ The table describes the controller implementations. Some OpenAPI annotations sti
 | GET | `/api/v2/courses` | Course page with `data`, `meta`, and `links` |
 | POST | `/api/v2/enrollments` | Enroll by student ID and course code, then return `201` with the schedule URL |
 | GET | `/api/v2/enrollments/{studentId}/schedule` | Retrieve a student's course schedule |
+| POST | `/api/v2/transcripts` | Submit a transcript job and return `202` with the polling URL |
+| GET | `/api/v2/transcripts/{id}/status` | Read the current job state |
+| GET | `/api/v2/transcripts/{id}/download` | Download sample text for a ready job |
 | POST | `/api/courses` | Create a course; returns `201` and `Location` |
 | GET | `/api/courses/{id}` | Get course details and action links |
 | PUT | `/api/courses/{id}` | Update title and capacity; returns `204` |

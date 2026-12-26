@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course enrollment · TMS Registrar</title>
+  <style>
+    :root {
+      --ink: #152f37;
+      --muted: #50636b;
+      --line: #cbd8db;
+      --teal: #07675e;
+      --mint: #eaf7f2;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: #f3f6f7;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, p, h1, h2, fieldset, ul { margin: 0; }
+    .wrap { width: min(58rem, 92%); margin-inline: auto; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+    header { background: var(--ink); color: white; padding: 1rem 0; }
+    header .wrap { flex-wrap: wrap; }
+    header strong { letter-spacing: .06em; font-size: 1.25rem; }
+    header small { color: #bae9df; font-size: .9rem; }
+    .title { margin: clamp(1.4rem, 4vw, 2.7rem) 0 1.3rem; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.04em; line-height: 1.15; }
+    h2, legend { font-size: 1.15rem; font-weight: 700; padding: 0; }
+    small, .meta { color: var(--muted); font-size: .9rem; }
+    button, input, label { cursor: pointer; }
+    input { width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; accent-color: var(--teal); }
+    button { border: 0; border-radius: .55rem; padding: .8rem 1rem; font: inherit; font-weight: 650; }
+    #reset { background: transparent; color: var(--teal); padding-inline: .4rem; }
+    #reset:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid #2859c5; outline-offset: 4px; }
+    form { background: white; border: 1px solid var(--line); border-radius: 1rem; margin-bottom: 2rem; }
+    .summary, .grid { padding: clamp(1rem, 3vw, 2rem); }
+    .summary { border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .summary strong { font-size: 1.1rem; }
+    .avatar {
+      display: grid; place-items: center; width: 3rem; height: 3rem;
+      background: #fbe7ba; color: #664606; border-radius: 50%; font-weight: 700;
+    }
+    .active { font-size: .83rem; padding: .17rem .5rem; border-radius: 1rem; margin-left: .35rem; }
+    .active, #success { color: var(--teal); background: var(--mint); }
+    .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start; }
+    fieldset { border: 0; padding: 0; min-width: 0; }
+    .choice {
+      display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; margin-top: 1rem;
+      border: 1px solid var(--line); padding: 1rem; border-radius: .75rem;
+    }
+    .choice:has(:checked) { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); background: var(--mint); }
+    .choice:has(:enabled):hover { border-color: var(--teal); }
+    .choice:has(:disabled), :disabled { cursor: default; }
+    .choice strong, .choice small { display: block; }
+    .count { text-align: right; font-variant-numeric: tabular-nums; }
+    .count strong { color: var(--teal); }
+    #simulation { display: flex; gap: .7rem; padding: 1.25rem .25rem 0; font-size: .93rem; }
+    #simulation input { flex: none; }
+    .panel { padding: 1.3rem; background: #f3f6f7; border-radius: .75rem; }
+    .panel p { margin-top: .35rem; }
+    ul { list-style: none; padding: 0; margin-top: 1rem; font-variant-numeric: tabular-nums; }
+    li { border-top: 1px solid var(--line); padding: .7rem 0; font-size: .94rem; }
+    .primary { background: var(--teal); color: white; width: 100%; margin-top: 1rem; }
+    .primary:hover { background: #064e48; }
+    #conflict { background: #fff3d9; color: #674318; }
+    #success { padding: 1rem; border-radius: .75rem; margin-top: 1rem; }
+    @media (max-width: 48rem) {
+      .wrap { max-width: 33rem; }
+      .grid { grid-template-columns: 1fr; gap: 1.5rem; }
+      .summary { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 26rem) {
+      .choice { grid-template-columns: auto 1fr; padding: .8rem; }
+      .count { grid-column: 2; text-align: left; }
+      .count strong, .count small { display: inline; }
+      li.row { flex-wrap: wrap; gap: 0 .5rem; }
+      .avatar { display: none; }
+      .panel { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="row">
+        <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 9 16 3 30 9 16 15Z" fill="#f8d583"/>
+          <path d="m2 16 14 6 14-6M2 23l14 6 14-6" fill="none" stroke="#89decf" stroke-width="3"/>
+        </svg>
+        <strong>TMS</strong> Registrar
+      </div>
+      <small>Proposed workflow · Sample data</small>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="row title">
+      <h1>Course enrollment</h1>
+      <button id="reset" type="button">Reset demo</button>
+    </div>
+    <noscript>Enable JavaScript to try the enrollment workflow offline.</noscript>
+    <form id="booking" autocomplete="off">
+      <div class="row summary">
+        <div class="row">
+          <span class="avatar" aria-hidden="true">MB</span>
+          <div>
+            <strong>Meron Bekele</strong> <b class="active">Active</b>
+            <p class="meta">TMS-2027-0042 · Student 42</p>
+          </div>
+        </div>
+        <div>
+          <strong>Java Programming</strong>
+          <p class="meta">JAVA-101 · Course 12</p>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <fieldset>
+            <legend id="legend">Choose an offering</legend>
+            <label class="choice">
+              <input type="radio" name="offering" value="301" checked required>
+              <span><strong>January 2027</strong><small>Hana · Offering 301</small></span>
+              <span class="count"><strong id="janSeats">1 seat left</strong> <small id="janCount">Roster 19/20</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="offering" value="302">
+              <span><strong>March 2027</strong><small>Abebe · Offering 302</small></span>
+              <span class="count"><strong id="marSeats">16 seats left</strong> <small id="marCount">Roster 0/16</small></span>
+            </label>
+          </fieldset>
+          <label id="simulation">
+            <input type="checkbox" id="race">
+            <span>Simulate Dawit taking the last January seat just before I confirm.</span>
+          </label>
+          <div id="success" tabindex="-1" hidden>
+            <h2>Enrollment confirmed</h2>
+            <p id="receipt"></p>
+          </div>
+        </div>
+        <section class="panel" id="conflict" tabindex="-1" hidden>
+          <h2>January is full</h2>
+          <p>Dawit took the last seat. Meron has no booking yet. Choose March to review the next class.</p>
+          <p><code>409 offering_full</code></p>
+          <button class="primary" id="alternative" type="button">Choose March</button>
+        </section>
+        <section class="panel" id="schedule" aria-labelledby="heading">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="heading">Timetable preview</h2>
+            <p id="details"></p>
+            <p class="meta">Lab 2 · Addis Ababa local time</p>
+            <ul id="sessions"></ul>
+          </div>
+          <button class="primary" id="confirm" type="submit">Confirm enrollment</button>
+        </section>
+      </div>
+    </form>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = byId("booking");
+    const [january, march] = form.querySelectorAll('input[name="offering"]');
+    const selectedId = () => form.querySelector('input[name="offering"]:checked')?.value;
+    const offerings = {
+      301: { month: "January", trainer: "Hana", dates: [6, 13, 20, 27] },
+      302: { month: "March", trainer: "Abebe", dates: [3, 10, 17, 24] }
+    };
+    let dawitEnrolled = false;
+    let enrollment = null;
+
+    function render() {
+      const id = selectedId();
+      const selected = offerings[id];
+      const full = dawitEnrolled || enrollment === "301";
+      january.disabled = full || !!enrollment;
+      march.disabled = !!enrollment;
+      byId("legend").textContent = enrollment ? "Class rosters" : "Choose an offering";
+      byId("janSeats").textContent = full ? "Full" : "1 seat left";
+      byId("janCount").textContent = full ? "Roster 20/20" : "Roster 19/20";
+      byId("marSeats").textContent = enrollment === "302" ? "15 seats left" : "16 seats left";
+      byId("marCount").textContent = enrollment === "302" ? "Roster 1/16" : "Roster 0/16";
+      byId("simulation").hidden = id !== "301" || full;
+      byId("success").hidden = !enrollment;
+      byId("conflict").hidden = !!selected;
+      byId("schedule").hidden = !selected;
+      byId("confirm").disabled = !selected || !!enrollment;
+      byId("confirm").hidden = !!enrollment;
+      if (!selected) return;
+
+      const { month, trainer, dates } = selected;
+      byId("heading").textContent = enrollment ? "Meron’s timetable" : "Timetable preview";
+      byId("details").textContent = `${month} 2027 · ${trainer} · 4 sessions`;
+      byId("sessions").innerHTML = dates.map(day =>
+        `<li class="row"><strong>Wed, ${day} ${month.slice(0, 3)}</strong> <span>18:00–20:00</span></li>`
+      ).join("");
+      byId("confirm").textContent = `Enroll Meron in ${month}`;
+      if (enrollment) {
+        const number = dawitEnrolled ? 702 : 701;
+        byId("receipt").textContent = `Meron Bekele joined offering ${id}. Enrollment ${number} appears on ${trainer}’s roster.`;
+      }
+    }
+
+    function reset() {
+      form.reset();
+      dawitEnrolled = false;
+      enrollment = null;
+      render();
+    }
+
+    form.addEventListener("change", event => {
+      if (event.target.name === "offering") render();
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (enrollment || !selectedId()) return;
+      if (january.checked && byId("race").checked) {
+        dawitEnrolled = true;
+        january.checked = false;
+      } else {
+        enrollment = selectedId();
+      }
+      render();
+      byId(enrollment ? "success" : "conflict").focus();
+    });
+    byId("alternative").addEventListener("click", () => {
+      march.click();
+      byId("confirm").focus();
+    });
+    byId("reset").addEventListener("click", () => {
+      reset();
+      january.focus();
+    });
+    reset();
+  </script>
+</body>
+</html>

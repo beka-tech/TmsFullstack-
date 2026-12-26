@@ -2,6 +2,8 @@ TMS PROJECT - COMMAND CHEATSHEET
 Spring Boot | Maven | Git
 ===========================================================================================
 
+Start with the [TMS project design, stages 02–09](docs/roadmap.md) for the release plan, business rules, data model and API contracts. [Try the registrar prototype](docs/registrar-prototype.html) locally with sample data.
+
 See [the architecture and developer guide](Docs.md) for the API package layout and how to add an endpoint.
 
 Run from the TMS project root.
