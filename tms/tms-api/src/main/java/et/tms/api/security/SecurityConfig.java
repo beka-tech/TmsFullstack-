@@ -55,6 +55,7 @@ public class SecurityConfig {
                                                                 "/actuator/metrics/**")
                                                 .permitAll()
 
+                                                .requestMatchers("/ws/**", "/stomp-test.html", "/fake/**").permitAll()
                                                 // Deny all unspecified requests
                                                 .anyRequest().denyAll())
 
