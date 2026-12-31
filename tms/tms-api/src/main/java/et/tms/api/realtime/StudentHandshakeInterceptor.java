@@ -15,6 +15,8 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
  *
  * In production, identity should come from an authenticated user.
  */
+
+// HandshakeInterceptor ----------> Intercept initial WebScoket connection
 public class StudentHandshakeInterceptor
     implements HandshakeInterceptor {
 
