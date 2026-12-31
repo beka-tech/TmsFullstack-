@@ -55,6 +55,8 @@ public class SecurityConfig {
                                                                 "/actuator/metrics/**")
                                                 .permitAll()
 
+                                                // spring security first need to permit the request the ws:// WebSocket
+                                                // protocol
                                                 .requestMatchers("/ws/**", "/stomp-test.html", "/fake/**").permitAll()
                                                 // Deny all unspecified requests
                                                 .anyRequest().denyAll())
