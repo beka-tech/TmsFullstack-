@@ -17,6 +17,9 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
  */
 
 // HandshakeInterceptor ----------> Intercept initial WebScoket connection
+// Spring - HandshakeHandler HTTP --> WebSocket 101 Switching Protocols
+// WebSocket container performs upgrades
+// Write session data
 public class StudentHandshakeInterceptor
     implements HandshakeInterceptor {
 
@@ -52,12 +55,15 @@ public class StudentHandshakeInterceptor
 
         // Remember the ID for this connection.
         // SubscriptionGuard retrieves it later.
+        // Flow A write Session Transfer data into the WebSocket session
         attributes.put(STUDENT_ID, studentId);
       }
     }
 
     // Allow anonymous connections for public courses.
     return true;
+    // Spring perfrom protocol upgrade HTTP 101 Swiching Protocols -->
+    // WebSocketSession
   }
 
   /**
